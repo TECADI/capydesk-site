@@ -439,6 +439,101 @@
   }
 
   // ============================================================
+  // Form submission
+  // ============================================================
+  const FIELDS = ['email', 'firstName', 'lastName', 'companyName', 'industry', 'companySize', 'country', 'language'];
+
+  function readForm() {
+    const form = document.getElementById('signup-form');
+    const state = {};
+    for (const field of FIELDS) {
+      if (field === 'language') {
+        const checked = form.querySelector('input[name="language"]:checked');
+        state.language = checked ? checked.value : (currentLang === 'pt' ? 'pt-BR' : 'en');
+      } else {
+        state[field] = form.elements[field].value;
+      }
+    }
+    return state;
+  }
+
+  function clearErrors() {
+    document.getElementById('signup-banner').classList.add('hidden');
+    document.getElementById('signup-banner').textContent = '';
+    for (const f of FIELDS) {
+      const err = document.getElementById('err-' + f);
+      if (err) {
+        err.classList.add('hidden');
+        err.textContent = '';
+      }
+    }
+  }
+
+  function showFieldError(field, key) {
+    const err = document.getElementById('err-' + field);
+    if (!err) return showBanner(t(key));
+    err.textContent = t(key);
+    err.classList.remove('hidden');
+    const input = document.getElementById('f-' + field);
+    if (input && !document.activeElement.matches('input,select')) input.focus();
+  }
+
+  function showBanner(message) {
+    const banner = document.getElementById('signup-banner');
+    banner.textContent = message;
+    banner.classList.remove('hidden');
+  }
+
+  function setSubmitting(submitting) {
+    const btn = document.getElementById('signup-submit');
+    const label = document.getElementById('signup-submit-label');
+    btn.disabled = submitting;
+    label.textContent = t(submitting ? 'signup_submitting' : 'signup_submit');
+  }
+
+  async function handleSubmit(e) {
+    e.preventDefault();
+    clearErrors();
+    const formState = readForm();
+    const v = window.validateSignup(formState);
+    if (!v.ok) {
+      for (const [field, key] of Object.entries(v.errors)) showFieldError(field, key);
+      return;
+    }
+    const timezone = Intl.DateTimeFormat().resolvedOptions().timeZone || null;
+    const payload = window.buildSignupPayload(formState, timezone);
+    setSubmitting(true);
+    try {
+      const res = await apiPost('/api/auth/signup', payload);
+      if (res.status === 202) {
+        renderSentView(payload.email);
+        return;
+      }
+      if (res.status === 422 || res.status === 400) {
+        // Signup endpoint returns 422 for validation errors with a payload-echo
+        // body that carries no per-field error info (verified 2026-05-22). The
+        // client-side validator should have caught nearly all user-input issues
+        // before submit, so a 422 here means a subtle server rule we don't mirror.
+        // 400 is included as a fallback for future contract changes; if the body
+        // happens to carry {error: "..."} we surface that string instead of the
+        // generic copy, set via textContent per the untrusted-string rules.
+        const body = await res.json().catch(() => ({}));
+        const message = (typeof body.error === 'string' && body.error) ? body.error : t('signup_error_validation');
+        showBanner(message);
+        return;
+      }
+      if (res.status === 429) { showBanner(t('signup_error_rate')); return; }
+      showBanner(t('signup_error_server'));
+    } catch (err) {
+      showBanner(t('signup_error_network'));
+    } finally {
+      setSubmitting(false);
+    }
+  }
+
+  document.getElementById('signup-form').addEventListener('submit', handleSubmit);
+
+  // ============================================================
   // Boot
   // ============================================================
   applyI18n();
