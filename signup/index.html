@@ -534,6 +534,116 @@
   document.getElementById('signup-form').addEventListener('submit', handleSubmit);
 
   // ============================================================
+  // Success view + resend
+  // ============================================================
+  let resendCooldownTimer = null;
+  let resendEndsAt = 0;
+  let lastSubmittedEmail = '';
+
+  function renderSentView(email) {
+    lastSubmittedEmail = email;
+    const form = document.getElementById('signup-form');
+    const card = form.parentElement;
+
+    // Build the new view via DOM, replacing the form
+    const wrap = document.createElement('div');
+    wrap.id = 'signup-sent';
+
+    const img = document.createElement('img');
+    img.src = '/images/capydesk_balao.png';
+    img.alt = '';
+    img.setAttribute('aria-hidden', 'true');
+    img.className = 'w-20 h-20 mb-4';
+    wrap.appendChild(img);
+
+    const h = document.createElement('h2');
+    h.className = 'text-3xl md:text-4xl font-headline font-extrabold text-primary mb-3';
+    h.tabIndex = -1;
+    h.textContent = t('signup_sent_title');
+    wrap.appendChild(h);
+
+    const body = document.createElement('p');
+    body.className = 'text-on-background mb-2';
+    body.appendChild(document.createTextNode(t('signup_sent_body_prefix') + ' '));
+    const strong = document.createElement('strong');
+    strong.textContent = email;
+    body.appendChild(strong);
+    body.appendChild(document.createTextNode(t('signup_sent_body_suffix')));
+    wrap.appendChild(body);
+
+    const next = document.createElement('p');
+    next.className = 'text-on-surface-variant mb-6';
+    next.textContent = t('signup_sent_next');
+    wrap.appendChild(next);
+
+    const resendP = document.createElement('p');
+    resendP.className = 'flex flex-wrap items-center gap-2 text-sm';
+    resendP.appendChild(document.createTextNode(t('signup_resend_prompt') + ' '));
+    const btn = document.createElement('button');
+    btn.id = 'resend-btn';
+    btn.type = 'button';
+    btn.className = 'font-semibold text-secondary hover:underline disabled:opacity-50 disabled:no-underline disabled:cursor-not-allowed';
+    btn.textContent = t('signup_resend');
+    btn.addEventListener('click', handleResend);
+    resendP.appendChild(btn);
+    wrap.appendChild(resendP);
+
+    // Replace form, keep heading focus for SR
+    card.querySelector('#signup-form').remove();
+    const titleH1 = card.querySelector('h1');
+    const subtitle = card.querySelector('p');
+    if (titleH1) titleH1.remove();
+    if (subtitle) subtitle.remove();
+    const consent = document.getElementById('signup-consent');
+    if (consent) consent.remove();
+    card.appendChild(wrap);
+    h.focus();
+  }
+
+  function startResendCooldown(seconds) {
+    clearInterval(resendCooldownTimer);
+    resendEndsAt = Date.now() + seconds * 1000;
+    const btn = document.getElementById('resend-btn');
+    if (!btn) return;
+    btn.disabled = true;
+    function tick() {
+      const remaining = Math.max(0, Math.ceil((resendEndsAt - Date.now()) / 1000));
+      if (remaining <= 0) {
+        clearInterval(resendCooldownTimer);
+        resendCooldownTimer = null;
+        btn.disabled = false;
+        btn.textContent = t('signup_resend');
+        return;
+      }
+      btn.textContent = composeCooldownLabel(remaining);
+    }
+    tick();
+    resendCooldownTimer = setInterval(tick, 1000);
+  }
+
+  async function handleResend() {
+    const btn = document.getElementById('resend-btn');
+    if (!btn || btn.disabled) return;
+    btn.disabled = true; // optimistic during the in-flight request
+    try {
+      const res = await apiPost('/api/auth/signup/resend', { email: lastSubmittedEmail });
+      if (res.status === 202) {
+        showToast(t('signup_resend_toast'));
+        startResendCooldown(60);
+      } else if (res.status === 429) {
+        showToast(t('signup_resend_error_rate'));
+        startResendCooldown(60);
+      } else {
+        showToast(t('signup_resend_error_server'));
+        startResendCooldown(5);
+      }
+    } catch (err) {
+      showToast(t('signup_resend_error_network'));
+      startResendCooldown(5);
+    }
+  }
+
+  // ============================================================
   // Boot
   // ============================================================
   applyI18n();
