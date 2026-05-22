@@ -1170,10 +1170,10 @@ git commit -m "$(cat <<'EOF'
 Wire signup form submission, validation, and error states
 
 handleSubmit pulls form state, runs validateSignup, builds payload
-with Intl timezone, calls apiPost. Branches on 202/400/429/5xx/
-network into inline field errors, global banners, or the success
-view. Visible-fields-only 400 matcher falls back to the global
-banner per spec. renderSentView is stubbed for Task 9.
+with Intl timezone, calls apiPost. Branches on 202/422/400/429/5xx/
+network. 422 and 400 both route to a single validation banner
+(signup_error_validation); only 400 honors a {error: string} body
+override. renderSentView is stubbed for Task 9.
 
 Co-Authored-By: Claude Opus 4.7 (1M context) <noreply@anthropic.com>
 EOF

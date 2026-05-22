@@ -84,66 +84,94 @@
         radial-gradient(circle at 100% 0%, rgba(26, 54, 93, 0.08) 0%, transparent 50%),
         #FAF9FD;
     }
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .mobile-menu.open { max-height: 300px; }
   </style>
   <script src="/js/lang.js"></script>
   <script src="/js/signup-payload.js"></script>
   <script src="/js/signup-validate.js"></script>
 </head>
 <body class="signup-bg text-on-background min-h-screen flex flex-col">
-  <!-- Slim header -->
-  <header class="flex justify-between items-center px-6 md:px-8 py-4 max-w-7xl mx-auto w-full">
-    <a href="/" class="flex items-center gap-2">
-      <img alt="CapyDesk" class="h-10 w-auto" src="/images/logo.png"/>
-    </a>
-    <div class="flex items-center gap-4">
-      <div class="flex items-center gap-2 bg-surface-container rounded-lg p-1">
-        <button id="lang-pt" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">PT-BR</button>
-        <button id="lang-en" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">EN</button>
+  <!-- TopNavBar (mirrors home page) -->
+  <nav class="bg-[#FAF9FD]/80 dark:bg-[#1A1C1E]/80 backdrop-blur-xl fixed top-0 w-full z-50">
+    <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+      <div class="flex items-center gap-8">
+        <a class="flex items-center gap-2" href="/">
+          <img alt="CapyDesk Logo" class="h-10 w-auto" src="/images/logo.png"/>
+        </a>
+        <div class="hidden md:flex items-center gap-6 border-l border-outline-variant/30 pl-6">
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#features" data-i18n="nav_features">Recursos</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#contact" data-i18n="nav_contact">Contato</a>
+        </div>
       </div>
-      <a href="https://app.capydesk.com.br" class="font-headline text-sm font-semibold tracking-tight text-on-background hover:bg-surface-container-high px-3 py-2 rounded-lg transition-all" data-i18n="signup_header_login">Entrar</a>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 mr-2 bg-surface-container rounded-lg p-1">
+          <button id="lang-pt" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">PT-BR</button>
+          <button id="lang-en" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">EN</button>
+        </div>
+        <a href="https://app.capydesk.com.br" class="hidden sm:block font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:bg-[#EFEDF1] px-4 py-2 rounded-lg transition-all active:scale-95" data-i18n="nav_login">Entrar</a>
+        <button id="hamburger-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
     </div>
-  </header>
+    <div id="mobile-menu" class="mobile-menu md:hidden bg-surface-container-low border-t border-outline-variant/20">
+      <div class="flex flex-col px-8 py-4 gap-3">
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#features" data-i18n="nav_features">Recursos</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#contact" data-i18n="nav_contact">Contato</a>
+        <div class="flex gap-3 pt-2 border-t border-outline-variant/20">
+          <a href="https://app.capydesk.com.br" class="flex-1 text-center font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2.5 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition-all" data-i18n="nav_login">Entrar</a>
+        </div>
+      </div>
+    </div>
+  </nav>
 
   <!-- Main card -->
-  <main class="flex-1 flex items-center justify-center px-4 py-8 md:py-12 relative">
-    <div class="relative w-full max-w-[480px]">
-      <img alt="" aria-hidden="true" src="/images/capydesk_balao.png" class="hidden md:block absolute bottom-[-40px] right-[-80px] w-32 z-0 pointer-events-none"/>
-      <div class="relative z-10 bg-surface-container-lowest rounded-2xl p-6 md:p-10 shadow-[0_8px_40px_-12px_rgba(26,28,30,0.08)]">
-        <h1 class="text-3xl md:text-4xl font-headline font-extrabold text-primary mb-2" data-i18n="signup_title" tabindex="-1">Comece seu teste grátis</h1>
-        <p class="text-on-surface-variant mb-6" data-i18n="signup_subtitle">14 dias grátis. Sem cartão de crédito.</p>
+  <main class="flex-1 flex items-center justify-center px-4 pt-28 pb-12 md:pt-32 md:pb-16 relative">
+    <div class="relative w-full max-w-[880px]">
+      <img alt="" aria-hidden="true" src="/images/capydesk_balao.png" class="hidden md:block absolute bottom-[-70px] right-[-160px] w-56 z-0 pointer-events-none"/>
+      <div class="relative z-10 bg-surface-container-lowest rounded-2xl p-10 md:p-16 shadow-[0_8px_40px_-12px_rgba(26,28,30,0.08)]">
+        <h1 class="text-5xl md:text-6xl font-headline font-extrabold text-primary mb-4" data-i18n="signup_title" tabindex="-1">Comece seu teste grátis</h1>
+        <p class="text-on-surface-variant text-xl mb-10" data-i18n="signup_subtitle">14 dias grátis. Sem cartão de crédito.</p>
 
         <div id="signup-banner" class="hidden mb-4 p-3 rounded-lg bg-error/10 text-error text-sm" role="alert"></div>
 
-        <form id="signup-form" novalidate class="space-y-4">
+        <form id="signup-form" novalidate class="space-y-5">
           <div>
-            <label for="f-email" class="block text-sm font-semibold mb-1" data-i18n="signup_email">E-mail corporativo</label>
-            <input id="f-email" name="email" type="email" required autocomplete="email" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
+            <label for="f-email" class="block text-base font-semibold mb-2" data-i18n="signup_email">E-mail corporativo</label>
+            <input id="f-email" name="email" type="email" required autocomplete="email" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
             <p id="err-email" class="hidden mt-1 text-sm text-error"></p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label for="f-firstName" class="block text-sm font-semibold mb-1" data-i18n="signup_first_name">Nome</label>
-              <input id="f-firstName" name="firstName" type="text" required autocomplete="given-name" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
+              <label for="f-firstName" class="block text-base font-semibold mb-2" data-i18n="signup_first_name">Nome</label>
+              <input id="f-firstName" name="firstName" type="text" required autocomplete="given-name" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
               <p id="err-firstName" class="hidden mt-1 text-sm text-error"></p>
             </div>
             <div>
-              <label for="f-lastName" class="block text-sm font-semibold mb-1" data-i18n="signup_last_name">Sobrenome</label>
-              <input id="f-lastName" name="lastName" type="text" required autocomplete="family-name" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
+              <label for="f-lastName" class="block text-base font-semibold mb-2" data-i18n="signup_last_name">Sobrenome</label>
+              <input id="f-lastName" name="lastName" type="text" required autocomplete="family-name" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
               <p id="err-lastName" class="hidden mt-1 text-sm text-error"></p>
             </div>
           </div>
 
           <div>
-            <label for="f-companyName" class="block text-sm font-semibold mb-1" data-i18n="signup_company">Empresa</label>
-            <input id="f-companyName" name="companyName" type="text" required autocomplete="organization" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
+            <label for="f-companyName" class="block text-base font-semibold mb-2" data-i18n="signup_company">Empresa</label>
+            <input id="f-companyName" name="companyName" type="text" required autocomplete="organization" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none"/>
             <p id="err-companyName" class="hidden mt-1 text-sm text-error"></p>
           </div>
 
-          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
             <div>
-              <label for="f-industry" class="block text-sm font-semibold mb-1" data-i18n="signup_industry">Setor</label>
-              <select id="f-industry" name="industry" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+              <label for="f-industry" class="block text-base font-semibold mb-2" data-i18n="signup_industry">Setor</label>
+              <select id="f-industry" name="industry" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none">
                 <option value="" data-i18n="signup_industry_placeholder">Selecione um setor</option>
                 <option value="Tech" data-i18n="signup_industry_tech">Tech</option>
                 <option value="Retail" data-i18n="signup_industry_retail">Varejo</option>
@@ -156,8 +184,8 @@
               </select>
             </div>
             <div>
-              <label for="f-companySize" class="block text-sm font-semibold mb-1" data-i18n="signup_size">Tamanho da empresa</label>
-              <select id="f-companySize" name="companySize" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+              <label for="f-companySize" class="block text-base font-semibold mb-2" data-i18n="signup_size">Tamanho da empresa</label>
+              <select id="f-companySize" name="companySize" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none">
                 <option value="" data-i18n="signup_size_placeholder">Selecione o tamanho</option>
                 <option value="1-10">1–10</option>
                 <option value="11-50">11–50</option>
@@ -169,8 +197,8 @@
           </div>
 
           <div>
-            <label for="f-country" class="block text-sm font-semibold mb-1" data-i18n="signup_country">País</label>
-            <select id="f-country" name="country" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none">
+            <label for="f-country" class="block text-base font-semibold mb-2" data-i18n="signup_country">País</label>
+            <select id="f-country" name="country" class="w-full bg-surface-container-low border-none rounded-xl py-3 px-5 text-lg focus:ring-2 focus:ring-secondary/30 focus:outline-none">
               <option value="BR" data-i18n="signup_country_br">Brasil</option>
               <option value="AR" data-i18n="signup_country_ar">Argentina</option>
               <option value="CL" data-i18n="signup_country_cl">Chile</option>
@@ -190,7 +218,7 @@
           </div>
 
           <fieldset>
-            <legend class="block text-sm font-semibold mb-2" data-i18n="signup_language">Idioma do produto</legend>
+            <legend class="block text-base font-semibold mb-2" data-i18n="signup_language">Idioma do produto</legend>
             <div class="flex gap-6">
               <label for="f-language-pt" class="inline-flex items-center gap-2">
                 <input id="f-language-pt" type="radio" name="language" value="pt-BR" class="accent-primary"/>
@@ -203,7 +231,7 @@
             </div>
           </fieldset>
 
-          <button type="submit" id="signup-submit" class="w-full md:w-auto md:px-8 mt-4 bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-xl font-headline font-bold text-lg hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95 inline-flex items-center justify-center gap-2">
+          <button type="submit" id="signup-submit" class="w-full md:w-auto md:px-12 mt-8 bg-gradient-to-br from-primary to-primary-container text-white py-6 rounded-2xl font-headline font-bold text-2xl hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95 inline-flex items-center justify-center gap-3">
             <span id="signup-submit-label" data-i18n="signup_submit">Criar conta grátis</span>
             <span id="signup-submit-icon" class="material-symbols-outlined">arrow_forward</span>
           </button>
@@ -227,6 +255,10 @@
   // ============================================================
   const translations = {
     pt: {
+      nav_features: 'Recursos',
+      nav_pricing: 'Preços',
+      nav_contact: 'Contato',
+      nav_login: 'Entrar',
       signup_title: 'Comece seu teste grátis',
       signup_subtitle: '14 dias grátis. Sem cartão de crédito.',
       signup_email: 'E-mail corporativo',
@@ -291,6 +323,10 @@
       signup_header_login: 'Entrar',
     },
     en: {
+      nav_features: 'Features',
+      nav_pricing: 'Pricing',
+      nav_contact: 'Contact',
+      nav_login: 'Sign In',
       signup_title: 'Start your free trial',
       signup_subtitle: '14 days free. No credit card.',
       signup_email: 'Work email',
@@ -427,6 +463,22 @@
     window.setLang('en');
     applyI18n();
   });
+
+  // ============================================================
+  // Mobile menu (mirrors home page behavior)
+  // ============================================================
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('hamburger-btn');
+    menu.classList.toggle('open');
+    const isOpen = menu.classList.contains('open');
+    btn.replaceChildren();
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined';
+    icon.textContent = isOpen ? 'close' : 'menu';
+    btn.appendChild(icon);
+  }
+  window.toggleMobileMenu = toggleMobileMenu;
 
   // ============================================================
   // Toast
