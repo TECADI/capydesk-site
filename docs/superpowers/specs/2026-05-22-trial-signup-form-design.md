@@ -10,7 +10,17 @@ CapyDesk platform v1.22.0+ ships the self-service trial-signup contract. The pla
 
 The full API contract — payload schema, validation rules, status codes, rate limits, CORS notes — lives in `trial-signup-marketing-handover.md` in this repo's root. This spec assumes that document as authoritative on the platform contract and only documents the marketing-site decisions on top of it.
 
-The contract endpoint used here is `POST https://app.capydesk.com.br/api/auth/signup` (resend at `POST https://app.capydesk.com.br/api/auth/signup/resend`). **This deviates from the handover doc on two axes:** (1) the host (the doc says `<platform-host>` as a placeholder; the platform owner confirmed `app.capydesk.com.br`), and (2) the path prefix — the doc says `/auth/signup`, but the production HTTP router mounts the auth routes under `/api`. The platform owner confirmed both during brainstorming on 2026-05-22 and they supersede the handover doc. Implementation must use the `/api/`-prefixed paths verbatim. Before merge, the implementer MUST `curl` the production endpoint (or hit it via the dev console with an obviously-malformed body) to confirm a `400` rather than a `404` — a `404` means the path is wrong and ships a broken form.
+The contract endpoint used here is `POST https://app.capydesk.com.br/api/auth/signup` (resend at `POST https://app.capydesk.com.br/api/auth/signup/resend`). **This deviates from the handover doc on two axes:** (1) the host (the doc says `<platform-host>` as a placeholder; the platform owner confirmed `app.capydesk.com.br`), and (2) the path prefix — the doc says `/auth/signup`, but the production HTTP router mounts the auth routes under `/api`. The platform owner confirmed both during brainstorming on 2026-05-22 and they supersede the handover doc. Implementation must use the `/api/`-prefixed paths verbatim.
+
+**Verified via curl on 2026-05-22 (Task 1 smoke):**
+
+| Endpoint | Verified status / shape |
+|---|---|
+| `POST /api/auth/signup` | Returns `422 Unprocessable Entity` (NOT 400) for validation errors. Body: `{"type":"validation","on":"body","found":{<payload-echo>}}` — echoes the submitted payload, no per-field error info, no human-readable message. |
+| `POST /api/auth/signup/resend` | Returns `400 Bad Request` for validation errors per the handover doc. Body: `{"error":"<message>"}`. |
+| CORS | `Access-Control-Allow-Origin: https://www.capydesk.com.br` is set on both endpoints — origin allow-list verified, no platform-team coordination needed. |
+
+The signup endpoint's 422 shape means the "best-effort substring-match the message to a field" strategy is unworkable for that endpoint — there is no message. The form's client-side validator (see `js/signup-validate.js`) is therefore the primary defense; a 422 from the server indicates either a subtle server-side rule we don't check, an issue with an auto-sent field, or a payload-construction bug. UX is a generic "please double-check your details" banner for 422.
 
 ## Goals
 
@@ -103,9 +113,10 @@ idle  ──submit──►  submitting  ──202──►  sent ◄───�
                        │                                                button cooldown 5s,
                        │                                                return to `sent`
                        │
-                       ├──400──► error_field   (re-render form, message under offending field)
-                       ├──429──► error_rate    (banner above form)
-                       ├──5xx──► error_server  (banner above form with "Tentar novamente")
+                       ├──422──► error_validation (banner: please double-check your details)
+                       ├──400──► error_validation (banner: same as 422 — fallback for resend or contract changes)
+                       ├──429──► error_rate       (banner above form)
+                       ├──5xx──► error_server     (banner above form with "Tentar novamente")
                        └──network─► error_network (same banner as 5xx)
 ```
 
@@ -119,10 +130,11 @@ idle  ──submit──►  submitting  ──202──►  sent ◄───�
 4. `fetch(PLATFORM_API + '/api/auth/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) })`, wrapped in an `AbortController` with a 15-second timeout.
 5. Branch on `res.status`:
    - `202` → transition to `sent`.
-   - `400` → parse `{error}`. Best-effort substring match against the names of **fields that are visible in this form**: `email`, `firstName`, `lastName`, `companyName`, `industry`, `companySize`, `country`, `language`. If a match is found, attach the message as inline text under that field. **If the message mentions a field this form does not render** (e.g. `website`, `phone`, `addressLine1`, etc. — all auto-sent as `null` but still validated server-side), or if no field name appears, show the message in a global banner above the form instead. The platform's exact 400 message format is not contractually documented; treat the message as opaque human-readable text.
-   - `429` → rate banner.
-   - any other 4xx/5xx → server banner.
-   - thrown exception → network banner.
+   - `422` → validation banner above the form (`signup_error_validation`). The server returns `{type:'validation', on:'body', found:{<echo>}}` with no per-field info, so we cannot attach inline errors. The client-side validator should catch nearly all real user input problems before submit; a 422 means something subtle (e.g., a server-side rule we don't mirror) — surface a generic prompt to double-check details. Do **not** render the `found` echo back to the user.
+   - `400` → same validation banner. The signup endpoint does not return 400 today; this branch exists as a safety net for the resend endpoint (which does return 400 with `{error}` per the handover) and for any future contract change. If the body has a `{error: <string>}` shape, the renderer MAY prefer that string over the generic copy, set via `textContent` per the untrusted-string rules.
+   - `429` → rate banner (`signup_error_rate`).
+   - any other 4xx/5xx → server banner (`signup_error_server`).
+   - thrown exception → network banner (`signup_error_network`).
 6. No artificial delay. The platform already normalizes to ≥200ms.
 
 ### Untrusted-string handling (XSS / correctness)
@@ -241,6 +253,7 @@ Concrete styling:
 | `signup_resend_error_rate` | Aguarde alguns minutos antes de tentar de novo. | Please wait a few minutes before trying again. |
 | `signup_resend_error_server` | Não conseguimos reenviar agora. Tente em alguns segundos. | We couldn't resend just now. Try again in a few seconds. |
 | `signup_resend_error_network` | Sem conexão. Verifique sua internet. | No connection. Check your internet. |
+| `signup_error_validation` | Verifique seus dados e tente novamente. | Please double-check your details and try again. |
 | `signup_error_rate` | Recebemos muitos cadastros da sua rede. Aguarde alguns minutos e tente novamente. | Too many signups from your network. Please wait a few minutes. |
 | `signup_error_server` | Algo deu errado do nosso lado. Tente novamente em instantes. | Something went wrong on our end. Try again shortly. |
 | `signup_error_network` | Sem conexão. Verifique sua internet e tente novamente. | No connection. Check your internet and try again. |
@@ -295,9 +308,9 @@ These items are not implemented by this work but **must be resolved before the n
 
    Shipping the page with hrefs that 404 is explicitly not acceptable — it makes the LGPD notice dishonest. The implementation may set the hrefs to a temporary placeholder (e.g. `mailto:legal@capydesk.com.br`) for staging, but the launch checklist must require resolving this before traffic.
 
-2. **CORS allow-list.** Before merging, confirm with the platform team that both `https://capydesk.com.br` and `https://www.capydesk.com.br` are on `SIGNUP_CORS_ORIGINS`. A 403 from the browser on submit means CORS is wrong, not a bug in this code. The handover doc calls this out explicitly.
+2. **CORS allow-list.** ✅ **VERIFIED 2026-05-22** via curl: both endpoints return `Access-Control-Allow-Origin: https://www.capydesk.com.br`. If the marketing site ever serves from the apex `https://capydesk.com.br` (no `www.`) in addition to the `www.` host, re-verify that hostname is also on the allow-list.
 
-3. **Endpoint smoke.** `curl -X POST https://app.capydesk.com.br/api/auth/signup -H 'Content-Type: application/json' -d '{}'` from any network must return a `400` (or `429` if you're rate-limited), not a `404`. A `404` means the `/api/` path prefix is wrong and this design is built on a false premise — escalate to the platform owner before writing code.
+3. **Endpoint smoke.** ✅ **VERIFIED 2026-05-22** via curl. `POST /api/auth/signup` returns `422` for invalid payloads (NOT 404 — path is real). `POST /api/auth/signup/resend` returns `400` for invalid payloads (NOT 404). The `/api/` prefix is correct.
 
 ## Known follow-ups (not blocking this work)
 

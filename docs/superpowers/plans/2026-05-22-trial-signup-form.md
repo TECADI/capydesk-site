@@ -59,6 +59,14 @@ Expected: `400` (missing email/token). Same rule — `404` is a stop condition.
 
 Make a one-line note in your scratchpad of what each endpoint returned. You will reference this if the form misbehaves later.
 
+> **Results from the 2026-05-22 run of this task (already executed, recorded here for posterity):**
+>
+> - `POST /api/auth/signup` with `{}` → **HTTP 422** (not 400) — `{"type":"validation","on":"body","found":{}}`. Body echoes the submitted payload; no per-field error info; no human-readable message.
+> - `POST /api/auth/signup/resend` with `{}` → **HTTP 400** — `{"error":"Exactly one of \\`email\\` or \\`token\\` is required"}`. Matches the handover doc.
+> - CORS: both endpoints return `Access-Control-Allow-Origin: https://www.capydesk.com.br`. **Launch-blocking prereq #2 (CORS) is already satisfied; no platform-team coordination needed.**
+>
+> These findings were folded into the spec (the contract table and state machine were updated) and into Task 6's i18n dictionary (`signup_error_validation` key added) and Task 8's submit handler (422 + 400 both map to the validation banner).
+
 ---
 
 ## Task 2: Language helper `js/lang.js` (TDD)
@@ -756,6 +764,7 @@ Insert this just above the existing `<!-- Toast container -->` line in `signup/i
       signup_resend_error_rate: 'Aguarde alguns minutos antes de tentar de novo.',
       signup_resend_error_server: 'Não conseguimos reenviar agora. Tente em alguns segundos.',
       signup_resend_error_network: 'Sem conexão. Verifique sua internet.',
+      signup_error_validation: 'Verifique seus dados e tente novamente.',
       signup_error_rate: 'Recebemos muitos cadastros da sua rede. Aguarde alguns minutos e tente novamente.',
       signup_error_server: 'Algo deu errado do nosso lado. Tente novamente em instantes.',
       signup_error_network: 'Sem conexão. Verifique sua internet e tente novamente.',
@@ -797,6 +806,7 @@ Insert this just above the existing `<!-- Toast container -->` line in `signup/i
       signup_resend_error_rate: 'Please wait a few minutes before trying again.',
       signup_resend_error_server: "We couldn't resend just now. Try again in a few seconds.",
       signup_resend_error_network: 'No connection. Check your internet.',
+      signup_error_validation: 'Please double-check your details and try again.',
       signup_error_rate: 'Too many signups from your network. Please wait a few minutes.',
       signup_error_server: 'Something went wrong on our end. Try again shortly.',
       signup_error_network: 'No connection. Check your internet and try again.',
@@ -951,7 +961,8 @@ function mockMode() {
   const m = new URLSearchParams(location.search).get('mock');
   if (!m) return null;
   if (m === '1' || m === '202') return { status: 202 };
-  if (m === '400') return { status: 400, body: { error: 'email is invalid' } };
+  if (m === '422') return { status: 422, body: { type: 'validation', on: 'body', found: {} } };
+  if (m === '400') return { status: 400, body: { error: 'mocked 400 error' } };
   if (m === '429') return { status: 429, body: { error: 'rate limited' } };
   if (m === '500') return { status: 500, body: { error: 'server error' } };
   if (m === 'network') return { status: 'network' };
@@ -992,7 +1003,9 @@ await apiPost('/api/auth/signup', { email: 'x@y.z' });
 ```
 Expected: a response object with `status: 202` after ~400ms. No network request in the Network tab.
 
-Try `?mock=400` and re-run — `status: 400`, body parses to `{error: 'email is invalid'}`.
+Try `?mock=422` and re-run — `status: 422`, body parses to `{type:'validation', on:'body', found:{}}` (matches the real signup endpoint's contract).
+
+Try `?mock=400` and re-run — `status: 400`, body parses to `{error: 'mocked 400 error'}` (the resend endpoint's contract; signup will not return this in practice).
 
 Try `?mock=network` — `apiPost` throws an Error.
 
@@ -1082,15 +1095,6 @@ function setSubmitting(submitting) {
   label.textContent = t(submitting ? 'signup_submitting' : 'signup_submit');
 }
 
-function tryMatchFieldFromMessage(message) {
-  const visible = ['email', 'firstName', 'lastName', 'companyName', 'industry', 'companySize', 'country', 'language'];
-  const lower = String(message || '').toLowerCase();
-  for (const f of visible) {
-    if (lower.includes(f.toLowerCase())) return f;
-  }
-  return null;
-}
-
 async function handleSubmit(e) {
   e.preventDefault();
   clearErrors();
@@ -1109,17 +1113,17 @@ async function handleSubmit(e) {
       renderSentView(payload.email);
       return;
     }
-    if (res.status === 400) {
+    if (res.status === 422 || res.status === 400) {
+      // Signup endpoint returns 422 for validation errors with a payload-echo
+      // body that carries no per-field error info (verified 2026-05-22). The
+      // client-side validator should have caught nearly all user-input issues
+      // before submit, so a 422 here means a subtle server rule we don't mirror.
+      // 400 is included as a fallback for future contract changes; if the body
+      // happens to carry {error: "..."} we surface that string instead of the
+      // generic copy, set via textContent per the untrusted-string rules.
       const body = await res.json().catch(() => ({}));
-      const msg = body.error || t('signup_error_server');
-      const field = tryMatchFieldFromMessage(msg);
-      const slot = field ? document.getElementById('err-' + field) : null;
-      if (slot) {
-        slot.textContent = msg;            // raw server text, set via textContent
-        slot.classList.remove('hidden');
-      } else {
-        showBanner(msg);                   // no inline slot for this field — fall back to banner
-      }
+      const message = (typeof body.error === 'string' && body.error) ? body.error : t('signup_error_validation');
+      showBanner(message);
       return;
     }
     if (res.status === 429) { showBanner(t('signup_error_rate')); return; }
@@ -1143,7 +1147,9 @@ Run server, open `http://localhost:8765/signup/?mock=202`. Try:
 - Type `bademail`, fill others, submit → email shows "E-mail inválido."
 - Switch to EN, repeat — errors render in English.
 
-Try `?mock=400` with a valid form → global banner (or field-attached error if message contains a field name) renders the mock's body `"email is invalid"`.
+Try `?mock=422` with a valid form → global banner renders `signup_error_validation` ("Verifique seus dados…" / "Please double-check…").
+
+Try `?mock=400` with a valid form → global banner renders the mock's body string `"mocked 400 error"` (proves the fallback path uses `body.error` when present).
 
 Try `?mock=429` with a valid form → banner shows the rate message.
 
@@ -1479,10 +1485,11 @@ Walk this list, checking each off:
 
 - [ ] **Step 3: Walk error paths via mock mode**
 
+Open `http://localhost:8765/signup/?mock=422` → submit valid form → validation banner appears with `signup_error_validation` copy.
+Open `http://localhost:8765/signup/?mock=400` → submit valid form → validation banner appears with mock's body string `"mocked 400 error"`.
 Open `http://localhost:8765/signup/?mock=429` → submit valid form → rate banner appears.
 Open `http://localhost:8765/signup/?mock=500` → submit valid form → server banner appears.
 Open `http://localhost:8765/signup/?mock=network` → submit valid form → network banner appears.
-Open `http://localhost:8765/signup/?mock=400` → submit valid form → `"email is invalid"` appears under the email field (because the mock's body string contains the word "email").
 
 - [ ] **Step 4: Accessibility quick-check**
 
@@ -1502,9 +1509,9 @@ Coordinate with the platform team to delete the test tenant you just created (th
 
 Before flipping the home-page CTAs to point at `/signup/` in production:
 - `/terms` and `/privacy` link destinations: confirm what's behind them. If they 404, either ship the pages or update the consent link hrefs.
-- CORS allow-list on the platform: confirm with Luiz that the marketing-site origin(s) are on `SIGNUP_CORS_ORIGINS`.
+- CORS allow-list on the platform: ✅ **already verified** during Task 1 — both endpoints returned `Access-Control-Allow-Origin: https://www.capydesk.com.br`. Only re-verify if marketing-site hostnames change (e.g., adding the apex `capydesk.com.br`).
 
-These are not blockers for merging this branch, but they are blockers for flipping public CTAs.
+These are not blockers for merging this branch, but the `/terms`+`/privacy` one is a blocker for flipping public CTAs.
 
 - [ ] **Step 8: Final commit (only if any cleanup happened in earlier steps)**
 
