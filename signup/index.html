@@ -245,8 +245,8 @@
   <footer class="text-center text-xs text-on-surface-variant py-6">
     © 2026 CapyDesk
     · <a href="/" class="hover:text-primary" data-i18n="signup_back">Voltar para o site</a>
-    · <a href="/terms" class="hover:text-primary">Termos</a>
-    · <a href="/privacy" class="hover:text-primary">Privacidade</a>
+    · <a href="/terms.html" class="hover:text-primary">Termos</a>
+    · <a href="/privacy.html" class="hover:text-primary">Privacidade</a>
   </footer>
 
   <script>
@@ -426,13 +426,13 @@
     p.replaceChildren();
     p.appendChild(document.createTextNode(t('signup_consent_prefix') + ' '));
     const a1 = document.createElement('a');
-    a1.href = '/terms';
+    a1.href = '/terms.html';
     a1.className = 'underline hover:text-primary';
     a1.textContent = t('signup_consent_terms');
     p.appendChild(a1);
     p.appendChild(document.createTextNode(' ' + t('signup_consent_middle') + ' '));
     const a2 = document.createElement('a');
-    a2.href = '/privacy';
+    a2.href = '/privacy.html';
     a2.className = 'underline hover:text-primary';
     a2.textContent = t('signup_consent_privacy');
     p.appendChild(a2);
