@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR" id="html-root">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Política de Privacidade — CapyDesk</title>
+  <meta name="description" content="Política de Privacidade do CapyDesk. / CapyDesk Privacy Policy."/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
+  <link rel="apple-touch-icon" href="/images/icon-192.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c4c6cf",
+                        "surface-dim": "#dad9dd",
+                        "inverse-primary": "#adc7f7",
+                        "surface-bright": "#faf9fd",
+                        "surface-container-highest": "#e3e2e6",
+                        "on-secondary-fixed": "#002020",
+                        "on-background": "#1a1c1e",
+                        "on-secondary-fixed-variant": "#004f50",
+                        "secondary-fixed": "#a5eff0",
+                        "on-surface-variant": "#43474e",
+                        "outline": "#74777f",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#89d3d4",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#271900",
+                        "on-primary-container": "#86a0cd",
+                        "on-primary-fixed": "#001b3c",
+                        "on-error-container": "#93000a",
+                        "background": "#faf9fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#cb9524",
+                        "surface": "#faf9fd",
+                        "surface-container": "#efedf1",
+                        "surface-container-high": "#e9e7eb",
+                        "inverse-on-surface": "#f1f0f4",
+                        "surface-container-low": "#f4f3f7",
+                        "primary": "#002045",
+                        "on-primary-fixed-variant": "#2d476f",
+                        "primary-container": "#1a365d",
+                        "surface-tint": "#455f88",
+                        "secondary": "#13696a",
+                        "inverse-surface": "#2f3033",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#1a1c1e",
+                        "tertiary": "#2d1d00",
+                        "tertiary-fixed": "#ffdeaa",
+                        "tertiary-fixed-dim": "#f8bc4b",
+                        "on-secondary-container": "#1a6d6e",
+                        "secondary-container": "#a2eded",
+                        "on-tertiary-fixed-variant": "#5f4100",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#adc7f7",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e3e2e6",
+                        "tertiary-container": "#493100"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.5rem", "3xl": "2rem", "full": "9999px"},
+                },
+            },
+        }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .page-bg {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(26, 54, 93, 0.08) 0%, transparent 50%),
+        #FAF9FD;
+    }
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .mobile-menu.open { max-height: 300px; }
+  </style>
+  <script src="/js/lang.js"></script>
+</head>
+<body class="page-bg text-on-background min-h-screen flex flex-col">
+
+  <!-- Nav -->
+  <nav class="bg-[#FAF9FD]/80 dark:bg-[#1A1C1E]/80 backdrop-blur-xl fixed top-0 w-full z-50">
+    <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+      <div class="flex items-center gap-8">
+        <a class="flex items-center gap-2" href="/">
+          <img alt="CapyDesk Logo" class="h-10 w-auto" src="/images/logo.png"/>
+        </a>
+        <div class="hidden md:flex items-center gap-6 border-l border-outline-variant/30 pl-6">
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#features" data-i18n="nav_features">Recursos</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#contact" data-i18n="nav_contact">Contato</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 mr-2 bg-surface-container rounded-lg p-1">
+          <button id="lang-pt" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">PT-BR</button>
+          <button id="lang-en" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">EN</button>
+        </div>
+        <a href="https://app.capydesk.com.br" class="hidden sm:block font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:bg-[#EFEDF1] px-4 py-2 rounded-lg transition-all active:scale-95" data-i18n="nav_login">Entrar</a>
+        <button id="hamburger-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mobile-menu md:hidden bg-surface-container-low border-t border-outline-variant/20">
+      <div class="flex flex-col px-8 py-4 gap-3">
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#features" data-i18n="nav_features">Recursos</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#contact" data-i18n="nav_contact">Contato</a>
+        <div class="flex gap-3 pt-2 border-t border-outline-variant/20">
+          <a href="https://app.capydesk.com.br" class="flex-1 text-center font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2.5 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition-all" data-i18n="nav_login">Entrar</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <main class="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-16">
+
+    <!-- Draft banner -->
+    <div id="draft-banner" class="mb-8 p-4 rounded-xl bg-[#ffdeaa]/40 border-l-4 border-[#f8bc4b]">
+      <p class="font-semibold text-[#5f4100] text-sm">
+        <span data-lang="pt">Rascunho — aguardando revisão jurídica. Este documento ainda não é juridicamente vinculante e não deve ser citado como política final.</span>
+        <span data-lang="en" class="hidden">Draft — pending legal review. This document is not yet legally binding and should not be cited as final policy.</span>
+      </p>
+    </div>
+
+    <!-- Page title + last updated -->
+    <h1 class="text-3xl font-headline font-bold mb-2 text-primary">
+      <span data-lang="pt">Política de Privacidade</span>
+      <span data-lang="en" class="hidden">Privacy Policy</span>
+    </h1>
+    <p class="text-sm text-on-surface-variant mb-10">
+      <span data-lang="pt">Última atualização: 22 de maio de 2026</span>
+      <span data-lang="en" class="hidden">Last updated: May 22, 2026</span>
+    </p>
+
+    <!-- 1. Controlador dos Dados -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">1. Controlador dos Dados</span>
+      <span data-lang="en" class="hidden">1. Data Controller</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">A TECADI é a controladora dos dados pessoais tratados no âmbito do CapyDesk, nos termos da Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018). O CapyDesk é o produto SaaS operado pela TECADI.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Para exercer seus direitos ou esclarecer dúvidas sobre o tratamento dos seus dados, entre em contato com nosso Encarregado de Dados (DPO) pelo e-mail <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">TECADI is the controller of the personal data processed under CapyDesk, pursuant to the Brazilian General Data Protection Law (LGPD — Law No. 13.709/2018). CapyDesk is the SaaS product operated by TECADI.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">To exercise your rights or clarify questions about the processing of your data, contact our Data Protection Officer (DPO) at <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>.</p>
+    </div>
+
+    <!-- 2. Dados que Coletamos -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">2. Dados que Coletamos</span>
+      <span data-lang="en" class="hidden">2. Data We Collect</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-2">Coletamos três categorias de dados:</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Dados de conta</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Nome, e-mail corporativo, nome da empresa, setor, tamanho da empresa, país e idioma preferido. Esses dados são fornecidos por você no cadastro e usados para criar e manter sua conta.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Dados de uso</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Logs de acesso, endereços IP, informações de navegador e dispositivo, e ações realizadas dentro da plataforma (como criação de tickets e atualizações de ativos). Esses dados são gerados automaticamente pelo uso do serviço.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Dados de suporte</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Conteúdo dos tickets de suporte que você cria ou gerencia na plataforma, incluindo descrições, comentários e anexos. Esses dados pertencem a você; nós os armazenamos para que o serviço funcione.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-2">We collect three categories of data:</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Account data</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Name, work email, company name, industry, company size, country, and preferred language. This data is provided by you at registration and used to create and maintain your account.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Usage data</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Access logs, IP addresses, browser and device information, and actions taken within the platform (such as ticket creation and asset updates). This data is generated automatically through your use of the service.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-2 font-semibold">Support data</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Content of support tickets you create or manage on the platform, including descriptions, comments, and attachments. This data belongs to you; we store it to make the service work.</p>
+    </div>
+
+    <!-- 3. Finalidade e Base Legal -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">3. Finalidade e Base Legal (LGPD Art. 7)</span>
+      <span data-lang="en" class="hidden">3. Purpose and Legal Basis (LGPD Art. 7)</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Tratamos seus dados com base em três fundamentos legais previstos na LGPD:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-2">
+        <li><span class="font-semibold">Execução de contrato:</span> operação do serviço, autenticação, envio de notificações transacionais e suporte técnico.</li>
+        <li><span class="font-semibold">Legítimo interesse:</span> segurança da plataforma, prevenção a fraudes, melhoria do produto com base em dados agregados e logs operacionais.</li>
+        <li><span class="font-semibold">Consentimento:</span> envio de comunicações de marketing por e-mail, como novidades e ofertas. Você pode revogar esse consentimento a qualquer momento pelo link de descadastro em qualquer e-mail ou por contato direto com nosso DPO.</li>
+      </ul>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We process your data on the basis of three legal grounds under the LGPD:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-2">
+        <li><span class="font-semibold">Contract performance:</span> operation of the service, authentication, transactional notifications, and technical support.</li>
+        <li><span class="font-semibold">Legitimate interest:</span> platform security, fraud prevention, product improvement based on aggregated data, and operational logs.</li>
+        <li><span class="font-semibold">Consent:</span> marketing email communications, such as product updates and offers. You can withdraw this consent at any time via the unsubscribe link in any email or by contacting our DPO directly.</li>
+      </ul>
+    </div>
+
+    <!-- 4. Compartilhamento -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">4. Compartilhamento de Dados</span>
+      <span data-lang="en" class="hidden">4. Data Sharing</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Não vendemos seus dados para terceiros em nenhuma circunstância. Compartilhamos dados somente com subprocessadores necessários para operar o serviço, incluindo:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Provedor de hospedagem em nuvem (infraestrutura e armazenamento).</li>
+        <li>Serviço de e-mail transacional (envio de verificações, notificações e alertas).</li>
+        <li>Ferramentas de observabilidade e logging (monitoramento de erros e performance).</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">A lista completa de subprocessadores está disponível no nosso DPA (Acordo de Processamento de Dados) mediante solicitação pelo e-mail <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. Todos os subprocessadores estão sujeitos a obrigações contratuais de confidencialidade e segurança equivalentes às nossas.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We never sell your data to third parties under any circumstances. We share data only with sub-processors necessary to operate the service, including:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Cloud hosting provider (infrastructure and storage).</li>
+        <li>Transactional email service (sending verifications, notifications, and alerts).</li>
+        <li>Observability and logging tools (error and performance monitoring).</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">The full list of sub-processors is available in our DPA (Data Processing Agreement) upon request at <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. All sub-processors are subject to contractual confidentiality and security obligations equivalent to ours.</p>
+    </div>
+
+    <!-- 5. Retenção -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">5. Retenção de Dados</span>
+      <span data-lang="en" class="hidden">5. Data Retention</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Mantemos seus dados enquanto sua conta estiver ativa. Após o encerramento da conta, os dados são retidos por até 90 dias para que você possa exportá-los. Após esse período, os dados são excluídos permanentemente dos nossos sistemas.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Logs operacionais e dados de uso podem ser retidos por períodos mais curtos conforme necessário para segurança e auditoria. Cumprimos todos os prazos de retenção exigidos por lei brasileira quando aplicáveis.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We retain your data for as long as your account is active. After account closure, data is retained for up to 90 days so you can export it. After that period, data is permanently deleted from our systems.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Operational logs and usage data may be retained for shorter periods as needed for security and auditing. We comply with all retention periods required by Brazilian law where applicable.</p>
+    </div>
+
+    <!-- 6. Seus Direitos -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">6. Seus Direitos (LGPD Art. 18)</span>
+      <span data-lang="en" class="hidden">6. Your Rights (LGPD Art. 18)</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">A LGPD garante a você os seguintes direitos em relação aos seus dados pessoais:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Confirmação de existência de tratamento e acesso aos seus dados.</li>
+        <li>Correção de dados incompletos, inexatos ou desatualizados.</li>
+        <li>Anonimização, bloqueio ou eliminação de dados desnecessários ou tratados em desconformidade com a LGPD.</li>
+        <li>Portabilidade dos seus dados para outro fornecedor de serviço.</li>
+        <li>Eliminação dos dados tratados com base no seu consentimento.</li>
+        <li>Revogação do consentimento a qualquer momento.</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Para exercer qualquer desses direitos, entre em contato com nosso DPO pelo e-mail <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. Responderemos dentro do prazo previsto pela legislação aplicável.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">The LGPD grants you the following rights over your personal data:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Confirmation of processing and access to your data.</li>
+        <li>Correction of incomplete, inaccurate, or outdated data.</li>
+        <li>Anonymization, blocking, or deletion of unnecessary data or data processed in violation of the LGPD.</li>
+        <li>Portability of your data to another service provider.</li>
+        <li>Deletion of data processed based on your consent.</li>
+        <li>Withdrawal of consent at any time.</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">To exercise any of these rights, contact our DPO at <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. We will respond within the timeframe required by applicable law.</p>
+    </div>
+
+    <!-- 7. Cookies -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">7. Cookies</span>
+      <span data-lang="en" class="hidden">7. Cookies</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Usamos dois tipos de cookies: cookies de sessão, necessários para que a plataforma funcione (autenticação, preferências de idioma), e cookies analíticos, que nos ajudam a entender como o serviço é usado de forma agregada.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Você pode desativar os cookies analíticos pelo banner de cookies exibido na sua primeira visita ao site. Os cookies de sessão são essenciais e não podem ser desativados sem impactar o funcionamento da plataforma.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We use two types of cookies: session cookies, which are necessary for the platform to work (authentication, language preferences), and analytics cookies, which help us understand how the service is used in aggregate.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">You can disable analytics cookies via the cookie banner shown on your first visit to the site. Session cookies are essential and cannot be disabled without impacting platform functionality.</p>
+    </div>
+
+    <!-- 8. Segurança -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">8. Segurança</span>
+      <span data-lang="en" class="hidden">8. Security</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Adotamos medidas técnicas e organizacionais razoáveis para proteger seus dados, incluindo: criptografia dos dados em trânsito (TLS) e em repouso, controle de acesso baseado em função (RBAC), auditoria de acessos e backups regulares.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Apesar desses esforços, nenhum sistema é 100% seguro. Em caso de incidente de segurança que afete seus dados, notificaremos você e a Autoridade Nacional de Proteção de Dados (ANPD) dentro dos prazos previstos pela LGPD.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We adopt reasonable technical and organizational measures to protect your data, including: encryption in transit (TLS) and at rest, role-based access control (RBAC), access auditing, and regular backups.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Despite these efforts, no system is 100% secure. In the event of a security incident affecting your data, we will notify you and Brazil's National Data Protection Authority (ANPD) within the timeframes required by the LGPD.</p>
+    </div>
+
+    <!-- 9. Crianças -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">9. Menores de Idade</span>
+      <span data-lang="en" class="hidden">9. Minors</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">O CapyDesk é um serviço B2B destinado exclusivamente a profissionais e empresas. Não é direcionado a pessoas menores de 18 anos e não coletamos intencionalmente dados de menores. Se você acredita que dados de um menor foram coletados inadvertidamente, entre em contato conosco imediatamente para que possamos tomar as medidas cabíveis.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">CapyDesk is a B2B service intended exclusively for professionals and businesses. It is not directed at individuals under 18 years of age and we do not intentionally collect data from minors. If you believe a minor's data has been inadvertently collected, please contact us immediately so we can take appropriate action.</p>
+    </div>
+
+    <!-- 10. Transferências Internacionais -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">10. Transferências Internacionais de Dados</span>
+      <span data-lang="en" class="hidden">10. International Data Transfers</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Parte dos nossos subprocessadores pode operar data centers fora do Brasil. Quando isso ocorre, adotamos salvaguardas adequadas, como cláusulas contratuais padrão reconhecidas pela ANPD, para garantir que seus dados recebam proteção equivalente à exigida pela LGPD.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Para mais informações sobre as transferências internacionais e as salvaguardas aplicáveis, entre em contato com nosso DPO.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Some of our sub-processors may operate data centers outside Brazil. When this occurs, we adopt appropriate safeguards, such as standard contractual clauses recognized by the ANPD, to ensure your data receives protection equivalent to that required by the LGPD.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">For more information about international transfers and the applicable safeguards, contact our DPO.</p>
+    </div>
+
+    <!-- 11. Alterações -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">11. Alterações nesta Política</span>
+      <span data-lang="en" class="hidden">11. Changes to This Policy</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Podemos atualizar esta Política de Privacidade periodicamente. Quando houver alterações materiais, notificaremos você por e-mail ou por aviso na plataforma com pelo menos 15 dias de antecedência.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">O uso continuado do serviço após a entrada em vigor da nova versão constitui aceitação das alterações. A data da "última atualização" no topo desta página indica quando a versão atual foi publicada.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We may update this Privacy Policy periodically. For material changes, we will notify you by email or in-platform notice at least 15 days in advance.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Continued use of the service after the new version takes effect constitutes acceptance of the changes. The "last updated" date at the top of this page indicates when the current version was published.</p>
+    </div>
+
+    <!-- 12. DPO / Contato -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">12. DPO / Encarregado e Contato</span>
+      <span data-lang="en" class="hidden">12. DPO and Contact</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Nosso Encarregado de Proteção de Dados (DPO), designado nos termos do Art. 41 da LGPD, pode ser contatado pelo e-mail <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. O DPO é o canal oficial para exercício dos seus direitos, dúvidas sobre tratamento de dados e reclamações.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Para questões contratuais não relacionadas a dados pessoais, utilize <a href="mailto:legal@capydesk.com.br" class="text-secondary underline hover:text-primary">legal@capydesk.com.br</a>. Para suporte técnico, acesse a plataforma normalmente.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Our Data Protection Officer (DPO), designated under Art. 41 of the LGPD, can be reached at <a href="mailto:dpo@capydesk.com.br" class="text-secondary underline hover:text-primary">dpo@capydesk.com.br</a>. The DPO is the official channel for exercising your rights, questions about data processing, and complaints.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">For contractual matters unrelated to personal data, use <a href="mailto:legal@capydesk.com.br" class="text-secondary underline hover:text-primary">legal@capydesk.com.br</a>. For technical support, access the platform normally.</p>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-xs text-on-surface-variant py-6 border-t border-outline-variant/20 mt-4">
+    © 2026 CapyDesk
+    · <a href="/" class="hover:text-primary" data-i18n="footer_back">Voltar para o site</a>
+    · <a href="/terms" class="hover:text-primary" data-i18n="footer_terms">Termos</a>
+    · <a href="/privacy" class="hover:text-primary" data-i18n="footer_privacy">Privacidade</a>
+    · <a href="/#contact" class="hover:text-primary" data-i18n="footer_contact">Contato</a>
+  </footer>
+
+  <script>
+  // ============================================================
+  // i18n chrome strings
+  // ============================================================
+  const translations = {
+    pt: {
+      nav_features: 'Recursos',
+      nav_pricing: 'Preços',
+      nav_contact: 'Contato',
+      nav_login: 'Entrar',
+      footer_back: 'Voltar para o site',
+      footer_terms: 'Termos',
+      footer_privacy: 'Privacidade',
+      footer_contact: 'Contato',
+    },
+    en: {
+      nav_features: 'Features',
+      nav_pricing: 'Pricing',
+      nav_contact: 'Contact',
+      nav_login: 'Sign In',
+      footer_back: 'Back to the site',
+      footer_terms: 'Terms',
+      footer_privacy: 'Privacy',
+      footer_contact: 'Contact',
+    },
+  };
+
+  let currentLang = window.getLang();
+
+  function t(key) {
+    return (translations[currentLang] && translations[currentLang][key]) || key;
+  }
+
+  function applyLangBlocks() {
+    // Toggle [data-lang] content blocks
+    for (const el of document.querySelectorAll('[data-lang]')) {
+      const lang = el.getAttribute('data-lang');
+      el.classList.toggle('hidden', lang !== currentLang);
+    }
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
+    // Chrome strings via data-i18n
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      el.textContent = val;
+    }
+    applyLangBlocks();
+    updateLangToggleStyles();
+  }
+
+  function updateLangToggleStyles() {
+    const pt = document.getElementById('lang-pt');
+    const en = document.getElementById('lang-en');
+    pt.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'pt' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
+    en.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'en' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
+  }
+
+  document.getElementById('lang-pt').addEventListener('click', () => {
+    currentLang = 'pt';
+    window.setLang('pt');
+    applyI18n();
+  });
+  document.getElementById('lang-en').addEventListener('click', () => {
+    currentLang = 'en';
+    window.setLang('en');
+    applyI18n();
+  });
+
+  // ============================================================
+  // Mobile menu
+  // ============================================================
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('hamburger-btn');
+    menu.classList.toggle('open');
+    const isOpen = menu.classList.contains('open');
+    btn.replaceChildren();
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined';
+    icon.textContent = isOpen ? 'close' : 'menu';
+    btn.appendChild(icon);
+  }
+  window.toggleMobileMenu = toggleMobileMenu;
+
+  // ============================================================
+  // Boot
+  // ============================================================
+  applyI18n();
+  </script>
+
+</body>
+</html>

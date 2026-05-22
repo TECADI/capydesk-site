@@ -1,0 +1,452 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR" id="html-root">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Termos de Uso — CapyDesk</title>
+  <meta name="description" content="Termos de Uso do CapyDesk. / CapyDesk Terms of Use."/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
+  <link rel="apple-touch-icon" href="/images/icon-192.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    colors: {
+                        "on-tertiary": "#ffffff",
+                        "outline-variant": "#c4c6cf",
+                        "surface-dim": "#dad9dd",
+                        "inverse-primary": "#adc7f7",
+                        "surface-bright": "#faf9fd",
+                        "surface-container-highest": "#e3e2e6",
+                        "on-secondary-fixed": "#002020",
+                        "on-background": "#1a1c1e",
+                        "on-secondary-fixed-variant": "#004f50",
+                        "secondary-fixed": "#a5eff0",
+                        "on-surface-variant": "#43474e",
+                        "outline": "#74777f",
+                        "on-primary": "#ffffff",
+                        "secondary-fixed-dim": "#89d3d4",
+                        "error": "#ba1a1a",
+                        "on-tertiary-fixed": "#271900",
+                        "on-primary-container": "#86a0cd",
+                        "on-primary-fixed": "#001b3c",
+                        "on-error-container": "#93000a",
+                        "background": "#faf9fd",
+                        "surface-container-lowest": "#ffffff",
+                        "on-tertiary-container": "#cb9524",
+                        "surface": "#faf9fd",
+                        "surface-container": "#efedf1",
+                        "surface-container-high": "#e9e7eb",
+                        "inverse-on-surface": "#f1f0f4",
+                        "surface-container-low": "#f4f3f7",
+                        "primary": "#002045",
+                        "on-primary-fixed-variant": "#2d476f",
+                        "primary-container": "#1a365d",
+                        "surface-tint": "#455f88",
+                        "secondary": "#13696a",
+                        "inverse-surface": "#2f3033",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#1a1c1e",
+                        "tertiary": "#2d1d00",
+                        "tertiary-fixed": "#ffdeaa",
+                        "tertiary-fixed-dim": "#f8bc4b",
+                        "on-secondary-container": "#1a6d6e",
+                        "secondary-container": "#a2eded",
+                        "on-tertiary-fixed-variant": "#5f4100",
+                        "on-error": "#ffffff",
+                        "primary-fixed": "#d6e3ff",
+                        "primary-fixed-dim": "#adc7f7",
+                        "on-secondary": "#ffffff",
+                        "surface-variant": "#e3e2e6",
+                        "tertiary-container": "#493100"
+                    },
+                    fontFamily: {
+                        "headline": ["Plus Jakarta Sans"],
+                        "body": ["Inter"],
+                        "label": ["Inter"]
+                    },
+                    borderRadius: {"DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.5rem", "3xl": "2rem", "full": "9999px"},
+                },
+            },
+        }
+  </script>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .page-bg {
+      background:
+        radial-gradient(circle at 100% 0%, rgba(26, 54, 93, 0.08) 0%, transparent 50%),
+        #FAF9FD;
+    }
+    .mobile-menu {
+      max-height: 0;
+      overflow: hidden;
+      transition: max-height 0.3s ease-out;
+    }
+    .mobile-menu.open { max-height: 300px; }
+  </style>
+  <script src="/js/lang.js"></script>
+</head>
+<body class="page-bg text-on-background min-h-screen flex flex-col">
+
+  <!-- Nav -->
+  <nav class="bg-[#FAF9FD]/80 dark:bg-[#1A1C1E]/80 backdrop-blur-xl fixed top-0 w-full z-50">
+    <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
+      <div class="flex items-center gap-8">
+        <a class="flex items-center gap-2" href="/">
+          <img alt="CapyDesk Logo" class="h-10 w-auto" src="/images/logo.png"/>
+        </a>
+        <div class="hidden md:flex items-center gap-6 border-l border-outline-variant/30 pl-6">
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#features" data-i18n="nav_features">Recursos</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#contact" data-i18n="nav_contact">Contato</a>
+        </div>
+      </div>
+      <div class="flex items-center gap-4">
+        <div class="flex items-center gap-2 mr-2 bg-surface-container rounded-lg p-1">
+          <button id="lang-pt" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">PT-BR</button>
+          <button id="lang-en" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">EN</button>
+        </div>
+        <a href="https://app.capydesk.com.br" class="hidden sm:block font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:bg-[#EFEDF1] px-4 py-2 rounded-lg transition-all active:scale-95" data-i18n="nav_login">Entrar</a>
+        <button id="hamburger-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-high transition-colors">
+          <span class="material-symbols-outlined">menu</span>
+        </button>
+      </div>
+    </div>
+    <div id="mobile-menu" class="mobile-menu md:hidden bg-surface-container-low border-t border-outline-variant/20">
+      <div class="flex flex-col px-8 py-4 gap-3">
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#features" data-i18n="nav_features">Recursos</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#pricing" data-i18n="nav_pricing">Preços</a>
+        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#contact" data-i18n="nav_contact">Contato</a>
+        <div class="flex gap-3 pt-2 border-t border-outline-variant/20">
+          <a href="https://app.capydesk.com.br" class="flex-1 text-center font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2.5 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition-all" data-i18n="nav_login">Entrar</a>
+        </div>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Content -->
+  <main class="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-16">
+
+    <!-- Draft banner -->
+    <div id="draft-banner" class="mb-8 p-4 rounded-xl bg-[#ffdeaa]/40 border-l-4 border-[#f8bc4b]">
+      <p class="font-semibold text-[#5f4100] text-sm">
+        <span data-lang="pt">Rascunho — aguardando revisão jurídica. Este documento ainda não é juridicamente vinculante e não deve ser citado como política final.</span>
+        <span data-lang="en" class="hidden">Draft — pending legal review. This document is not yet legally binding and should not be cited as final policy.</span>
+      </p>
+    </div>
+
+    <!-- Page title + last updated -->
+    <h1 class="text-3xl font-headline font-bold mb-2 text-primary">
+      <span data-lang="pt">Termos de Uso</span>
+      <span data-lang="en" class="hidden">Terms of Use</span>
+    </h1>
+    <p class="text-sm text-on-surface-variant mb-10">
+      <span data-lang="pt">Última atualização: 22 de maio de 2026</span>
+      <span data-lang="en" class="hidden">Last updated: May 22, 2026</span>
+    </p>
+
+    <!-- 1. Aceitação dos Termos -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">1. Aceitação dos Termos</span>
+      <span data-lang="en" class="hidden">1. Acceptance of Terms</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Ao acessar ou usar o CapyDesk, você concorda com estes Termos de Uso. Se você estiver aceitando em nome de uma empresa ou outra pessoa jurídica, declara que tem autoridade para tanto.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Estes termos formam um contrato entre você (ou a empresa que representa) e a TECADI, operadora do CapyDesk. Caso você não concorde com algum ponto, não utilize o serviço.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">By accessing or using CapyDesk, you agree to these Terms of Use. If you are accepting on behalf of a company or other legal entity, you represent that you have authority to do so.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">These terms form a contract between you (or the company you represent) and TECADI, the operator of CapyDesk. If you do not agree with any part, please do not use the service.</p>
+    </div>
+
+    <!-- 2. Descrição do Serviço -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">2. Descrição do Serviço</span>
+      <span data-lang="en" class="hidden">2. Description of the Service</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">O CapyDesk é uma plataforma SaaS de suporte de TI que inclui helpdesk com gestão de chamados, gerenciamento de ativos (CMDB) com rastreamento via QR code, e automação de fluxos de trabalho para equipes de TI e de suporte técnico.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">O serviço é hospedado na nuvem e acessado via navegador web ou API. Seus dados ficam armazenados em nossos servidores; você não precisa instalar nada localmente para usar o produto principal.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">CapyDesk is a SaaS IT support platform that includes a helpdesk with ticket management, asset management (CMDB) with QR-code tracking, and workflow automation for IT and technical support teams.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">The service is cloud-hosted and accessed via web browser or API. Your data is stored on our servers; you do not need to install anything locally to use the core product.</p>
+    </div>
+
+    <!-- 3. Conta e Teste Gratuito -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">3. Conta de Usuário e Teste Gratuito</span>
+      <span data-lang="en" class="hidden">3. User Account and Free Trial</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Ao criar uma conta, você recebe acesso a um teste gratuito de 14 dias com recursos completos. Não pedimos cartão de crédito para iniciar o teste.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Após o período de teste, o acesso requer a contratação de um plano pago. Caso você não assine um plano, a conta entrará em estado inativo e os dados serão mantidos por um período limitado conforme descrito na seção de rescisão.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Você é responsável por manter suas credenciais em segurança e por todas as atividades realizadas na sua conta.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">When you create an account, you receive access to a 14-day free trial with full features. We do not require a credit card to start the trial.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">After the trial period, access requires a paid plan. If you do not subscribe, your account will become inactive and your data will be retained for a limited period as described in the termination section.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">You are responsible for keeping your credentials secure and for all activities that occur under your account.</p>
+    </div>
+
+    <!-- 4. Uso Aceitável -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">4. Uso Aceitável</span>
+      <span data-lang="en" class="hidden">4. Acceptable Use</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Você pode usar o CapyDesk somente para fins legítimos de negócio. As seguintes ações são expressamente proibidas:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Realizar ataques, testes de penetração não autorizados ou qualquer ação que comprometa a segurança da plataforma ou de outros clientes.</li>
+        <li>Fazer scraping abusivo de dados, consultas automatizadas excessivas ou qualquer uso que sobrecarregue intencionalmente nossa infraestrutura.</li>
+        <li>Armazenar ou transmitir conteúdo ilegal, difamatório, obsceno ou que viole direitos de terceiros.</li>
+        <li>Revender, sublicenciar ou oferecer acesso à plataforma a terceiros sem autorização expressa da TECADI.</li>
+        <li>Tentar fazer engenharia reversa, descompilar ou extrair o código-fonte da plataforma.</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Reservamo-nos o direito de suspender contas que violem estas regras, com ou sem aviso prévio dependendo da gravidade da infração.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">You may use CapyDesk only for legitimate business purposes. The following actions are expressly prohibited:</p>
+      <ul class="list-disc pl-6 text-on-surface-variant leading-relaxed mb-4 space-y-1">
+        <li>Conducting attacks, unauthorized penetration testing, or any action that compromises the security of the platform or other customers.</li>
+        <li>Abusive scraping of data, excessive automated queries, or any use that intentionally overloads our infrastructure.</li>
+        <li>Storing or transmitting illegal, defamatory, obscene, or third-party rights-infringing content.</li>
+        <li>Reselling, sublicensing, or providing platform access to third parties without express authorization from TECADI.</li>
+        <li>Attempting to reverse-engineer, decompile, or extract the source code of the platform.</li>
+      </ul>
+      <p class="text-on-surface-variant leading-relaxed mb-4">We reserve the right to suspend accounts that violate these rules, with or without prior notice depending on the severity of the violation.</p>
+    </div>
+
+    <!-- 5. Propriedade Intelectual -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">5. Propriedade Intelectual</span>
+      <span data-lang="en" class="hidden">5. Intellectual Property</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">A marca CapyDesk, o código-fonte, o design visual e toda a documentação associada são de propriedade exclusiva da TECADI. Estes Termos não transferem nenhum direito de propriedade intelectual para você.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Por outro lado, os dados que você insere na plataforma — tickets, ativos, anexos, configurações — pertencem a você. Nós os processamos somente para prestar o serviço contratado. Consulte nossa <a href="/privacy" class="text-secondary underline hover:text-primary">Política de Privacidade</a> para detalhes.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">The CapyDesk brand, source code, visual design, and all associated documentation are the exclusive property of TECADI. These Terms do not transfer any intellectual property rights to you.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">On the other hand, the data you enter into the platform — tickets, assets, attachments, settings — belongs to you. We process it only to deliver the contracted service. See our <a href="/privacy" class="text-secondary underline hover:text-primary">Privacy Policy</a> for details.</p>
+    </div>
+
+    <!-- 6. Dados do Cliente e Privacidade -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">6. Dados do Cliente e Privacidade</span>
+      <span data-lang="en" class="hidden">6. Customer Data and Privacy</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">O tratamento dos seus dados pessoais é regido pela nossa <a href="/privacy" class="text-secondary underline hover:text-primary">Política de Privacidade</a>, que integra estes Termos por referência. Operamos em conformidade com a Lei Geral de Proteção de Dados (LGPD — Lei nº 13.709/2018).</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Como serviço hospedado, seus dados ficam em servidores na nuvem. Implementamos medidas de segurança razoáveis para protegê-los, conforme detalhado na Política de Privacidade.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">The handling of your personal data is governed by our <a href="/privacy" class="text-secondary underline hover:text-primary">Privacy Policy</a>, which is incorporated into these Terms by reference. We operate in compliance with the Brazilian General Data Protection Law (LGPD — Law No. 13.709/2018).</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">As a hosted service, your data resides on cloud servers. We implement reasonable security measures to protect it, as detailed in the Privacy Policy.</p>
+    </div>
+
+    <!-- 7. Disponibilidade e SLA -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">7. Disponibilidade e SLA</span>
+      <span data-lang="en" class="hidden">7. Availability and SLA</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Nos esforçamos para manter o CapyDesk disponível com alta confiabilidade. Durante o período de teste gratuito, o serviço é oferecido no modelo "melhor esforço" sem garantia formal de uptime.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Clientes com plano pago podem ter acordos de nível de serviço (SLA) específicos definidos em contrato. Podemos realizar janelas de manutenção programada, preferencialmente fora do horário comercial, com aviso prévio sempre que possível.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We strive to keep CapyDesk available with high reliability. During the free trial period, the service is provided on a "best-effort" basis without a formal uptime guarantee.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Customers on paid plans may have specific service level agreements (SLAs) defined in their contract. We may schedule maintenance windows, preferably outside business hours, with advance notice whenever possible.</p>
+    </div>
+
+    <!-- 8. Preços e Faturamento -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">8. Preços e Faturamento</span>
+      <span data-lang="en" class="hidden">8. Pricing and Billing</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Os planos e preços vigentes estão publicados em <a href="/#pricing" class="text-secondary underline hover:text-primary">capydesk.com.br/#pricing</a>. O faturamento é feito conforme o plano contratado, com ciclos mensais ou anuais.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Qualquer alteração de preços será comunicada com antecedência mínima de 30 dias. O uso continuado do serviço após a entrada em vigor do novo preço constitui aceitação da mudança.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Current plans and pricing are published at <a href="/#pricing" class="text-secondary underline hover:text-primary">capydesk.com.br/#pricing</a>. Billing follows the contracted plan, with monthly or annual cycles.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Any pricing changes will be communicated with at least 30 days' notice. Continued use of the service after the new price takes effect constitutes acceptance of the change.</p>
+    </div>
+
+    <!-- 9. Rescisão -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">9. Rescisão</span>
+      <span data-lang="en" class="hidden">9. Termination</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Você pode encerrar sua conta a qualquer momento pelas configurações da plataforma ou entrando em contato conosco. A TECADI pode suspender ou encerrar sua conta por violação destes Termos, após aviso quando possível.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Após o encerramento, o acesso ao serviço é desativado imediatamente. Seus dados serão mantidos por um período de até 90 dias para que você possa exportá-los. Após esse prazo, os dados serão excluídos de forma definitiva, salvo obrigações legais de retenção.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">You may close your account at any time through the platform settings or by contacting us. TECADI may suspend or close your account for violation of these Terms, with notice where possible.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Upon termination, access to the service is immediately deactivated. Your data will be retained for up to 90 days so you can export it. After that period, data will be permanently deleted, except where legal retention obligations apply.</p>
+    </div>
+
+    <!-- 10. Limitação de Responsabilidade -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">10. Limitação de Responsabilidade</span>
+      <span data-lang="en" class="hidden">10. Limitation of Liability</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">O CapyDesk é fornecido "como está" e "conforme disponível". Não garantimos que o serviço será ininterrupto, livre de erros ou adequado para um propósito específico além do descrito nestes Termos.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Em nenhuma hipótese a TECADI será responsável por danos indiretos, incidentais, especiais ou consequentes decorrentes do uso ou da impossibilidade de usar o serviço, mesmo que tenhamos sido avisados sobre a possibilidade desses danos. Nossa responsabilidade total em qualquer caso se limita ao valor pago pelo cliente nos últimos 12 meses.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">CapyDesk is provided "as is" and "as available." We do not warrant that the service will be uninterrupted, error-free, or fit for a specific purpose beyond what is described in these Terms.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">In no event will TECADI be liable for indirect, incidental, special, or consequential damages arising from use or inability to use the service, even if we have been advised of the possibility of such damages. Our total liability in any case is limited to the amount paid by the customer in the preceding 12 months.</p>
+    </div>
+
+    <!-- 11. Modificações -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">11. Modificações destes Termos</span>
+      <span data-lang="en" class="hidden">11. Changes to These Terms</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Podemos atualizar estes Termos periodicamente. Quando isso acontecer, notificaremos você por e-mail ou por aviso na plataforma com pelo menos 15 dias de antecedência para alterações materiais.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">O uso continuado do serviço após a data de vigência dos novos Termos constitui aceitação das alterações. Se você não concordar, pode encerrar sua conta antes da data de vigência.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">We may update these Terms periodically. When we do, we will notify you by email or in-platform notice at least 15 days in advance for material changes.</p>
+      <p class="text-on-surface-variant leading-relaxed mb-4">Continued use of the service after the effective date of the new Terms constitutes acceptance of the changes. If you do not agree, you may close your account before the effective date.</p>
+    </div>
+
+    <!-- 12. Lei Aplicável -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">12. Lei Aplicável e Foro</span>
+      <span data-lang="en" class="hidden">12. Governing Law and Jurisdiction</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Estes Termos são regidos pelas leis da República Federativa do Brasil. Fica eleito o foro da comarca da sede da TECADI para dirimir quaisquer controvérsias decorrentes destes Termos, renunciando as partes a qualquer outro, por mais privilegiado que seja.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">These Terms are governed by the laws of the Federative Republic of Brazil. The courts of the jurisdiction where TECADI's headquarters is located are elected as the exclusive forum for any disputes arising from these Terms, both parties waiving any other forum, however privileged.</p>
+    </div>
+
+    <!-- 13. Contato -->
+    <h2 class="text-xl font-headline font-bold mb-3 mt-10 text-primary">
+      <span data-lang="pt">13. Contato</span>
+      <span data-lang="en" class="hidden">13. Contact</span>
+    </h2>
+    <div data-lang="pt">
+      <p class="text-on-surface-variant leading-relaxed mb-4">Para dúvidas contratuais ou sobre estes Termos, entre em contato com a TECADI pelo e-mail <a href="mailto:legal@capydesk.com.br" class="text-secondary underline hover:text-primary">legal@capydesk.com.br</a>. Para questões relacionadas a dados pessoais, consulte o contato do DPO na nossa <a href="/privacy" class="text-secondary underline hover:text-primary">Política de Privacidade</a>.</p>
+    </div>
+    <div data-lang="en" class="hidden">
+      <p class="text-on-surface-variant leading-relaxed mb-4">For contractual questions or questions about these Terms, contact TECADI at <a href="mailto:legal@capydesk.com.br" class="text-secondary underline hover:text-primary">legal@capydesk.com.br</a>. For personal data matters, see the DPO contact in our <a href="/privacy" class="text-secondary underline hover:text-primary">Privacy Policy</a>.</p>
+    </div>
+
+  </main>
+
+  <footer class="text-center text-xs text-on-surface-variant py-6 border-t border-outline-variant/20 mt-4">
+    © 2026 CapyDesk
+    · <a href="/" class="hover:text-primary" data-i18n="footer_back">Voltar para o site</a>
+    · <a href="/terms" class="hover:text-primary" data-i18n="footer_terms">Termos</a>
+    · <a href="/privacy" class="hover:text-primary" data-i18n="footer_privacy">Privacidade</a>
+    · <a href="/#contact" class="hover:text-primary" data-i18n="footer_contact">Contato</a>
+  </footer>
+
+  <script>
+  // ============================================================
+  // i18n chrome strings
+  // ============================================================
+  const translations = {
+    pt: {
+      nav_features: 'Recursos',
+      nav_pricing: 'Preços',
+      nav_contact: 'Contato',
+      nav_login: 'Entrar',
+      footer_back: 'Voltar para o site',
+      footer_terms: 'Termos',
+      footer_privacy: 'Privacidade',
+      footer_contact: 'Contato',
+    },
+    en: {
+      nav_features: 'Features',
+      nav_pricing: 'Pricing',
+      nav_contact: 'Contact',
+      nav_login: 'Sign In',
+      footer_back: 'Back to the site',
+      footer_terms: 'Terms',
+      footer_privacy: 'Privacy',
+      footer_contact: 'Contact',
+    },
+  };
+
+  let currentLang = window.getLang();
+
+  function t(key) {
+    return (translations[currentLang] && translations[currentLang][key]) || key;
+  }
+
+  function applyLangBlocks() {
+    // Toggle [data-lang] content blocks
+    for (const el of document.querySelectorAll('[data-lang]')) {
+      const lang = el.getAttribute('data-lang');
+      el.classList.toggle('hidden', lang !== currentLang);
+    }
+  }
+
+  function applyI18n() {
+    document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
+    // Chrome strings via data-i18n
+    for (const el of document.querySelectorAll('[data-i18n]')) {
+      const key = el.getAttribute('data-i18n');
+      const val = t(key);
+      el.textContent = val;
+    }
+    applyLangBlocks();
+    updateLangToggleStyles();
+  }
+
+  function updateLangToggleStyles() {
+    const pt = document.getElementById('lang-pt');
+    const en = document.getElementById('lang-en');
+    pt.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'pt' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
+    en.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'en' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
+  }
+
+  document.getElementById('lang-pt').addEventListener('click', () => {
+    currentLang = 'pt';
+    window.setLang('pt');
+    applyI18n();
+  });
+  document.getElementById('lang-en').addEventListener('click', () => {
+    currentLang = 'en';
+    window.setLang('en');
+    applyI18n();
+  });
+
+  // ============================================================
+  // Mobile menu
+  // ============================================================
+  function toggleMobileMenu() {
+    const menu = document.getElementById('mobile-menu');
+    const btn = document.getElementById('hamburger-btn');
+    menu.classList.toggle('open');
+    const isOpen = menu.classList.contains('open');
+    btn.replaceChildren();
+    const icon = document.createElement('span');
+    icon.className = 'material-symbols-outlined';
+    icon.textContent = isOpen ? 'close' : 'menu';
+    btn.appendChild(icon);
+  }
+  window.toggleMobileMenu = toggleMobileMenu;
+
+  // ============================================================
+  // Boot
+  // ============================================================
+  applyI18n();
+  </script>
+
+</body>
+</html>
