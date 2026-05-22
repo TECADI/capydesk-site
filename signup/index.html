@@ -397,6 +397,48 @@
   }
 
   // ============================================================
+  // Mock mode for dev (?mock=202 | 400 | 422 | 429 | 500 | network)
+  // ============================================================
+  const PLATFORM_API = 'https://app.capydesk.com.br';
+
+  function mockMode() {
+    const m = new URLSearchParams(location.search).get('mock');
+    if (!m) return null;
+    if (m === '1' || m === '202') return { status: 202 };
+    if (m === '422') return { status: 422, body: { type: 'validation', on: 'body', found: {} } };
+    if (m === '400') return { status: 400, body: { error: 'mocked 400 error' } };
+    if (m === '429') return { status: 429, body: { error: 'rate limited' } };
+    if (m === '500') return { status: 500, body: { error: 'server error' } };
+    if (m === 'network') return { status: 'network' };
+    return null;
+  }
+
+  async function apiPost(path, body) {
+    const mock = mockMode();
+    if (mock) {
+      await new Promise(r => setTimeout(r, 400));
+      if (mock.status === 'network') throw new Error('network');
+      return {
+        status: mock.status,
+        json: async () => mock.body || {},
+      };
+    }
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 15000);
+    try {
+      const res = await fetch(PLATFORM_API + path, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(body),
+        signal: ctrl.signal,
+      });
+      return res;
+    } finally {
+      clearTimeout(timer);
+    }
+  }
+
+  // ============================================================
   // Boot
   // ============================================================
   applyI18n();
