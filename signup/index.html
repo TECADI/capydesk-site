@@ -145,14 +145,14 @@
               <label for="f-industry" class="block text-sm font-semibold mb-1" data-i18n="signup_industry">Setor</label>
               <select id="f-industry" name="industry" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none">
                 <option value="" data-i18n="signup_industry_placeholder">Selecione um setor</option>
-                <option value="Tech">Tech</option>
-                <option value="Retail">Retail</option>
-                <option value="Healthcare">Healthcare</option>
-                <option value="Finance">Finance</option>
-                <option value="Education">Education</option>
-                <option value="Government">Government</option>
-                <option value="Manufacturing">Manufacturing</option>
-                <option value="Other">Other</option>
+                <option value="Tech" data-i18n="signup_industry_tech">Tech</option>
+                <option value="Retail" data-i18n="signup_industry_retail">Varejo</option>
+                <option value="Healthcare" data-i18n="signup_industry_healthcare">Saúde</option>
+                <option value="Finance" data-i18n="signup_industry_finance">Finanças</option>
+                <option value="Education" data-i18n="signup_industry_education">Educação</option>
+                <option value="Government" data-i18n="signup_industry_government">Governo</option>
+                <option value="Manufacturing" data-i18n="signup_industry_manufacturing">Manufatura</option>
+                <option value="Other" data-i18n="signup_industry_other_label">Outro</option>
               </select>
             </div>
             <div>
@@ -171,20 +171,20 @@
           <div>
             <label for="f-country" class="block text-sm font-semibold mb-1" data-i18n="signup_country">País</label>
             <select id="f-country" name="country" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30 focus:outline-none">
-              <option value="BR">Brasil</option>
-              <option value="AR">Argentina</option>
-              <option value="CL">Chile</option>
-              <option value="CO">Colombia</option>
-              <option value="MX">Mexico</option>
-              <option value="PE">Peru</option>
-              <option value="UY">Uruguay</option>
-              <option value="US">United States</option>
-              <option value="CA">Canada</option>
-              <option value="GB">United Kingdom</option>
-              <option value="PT">Portugal</option>
-              <option value="ES">Spain</option>
-              <option value="DE">Germany</option>
-              <option value="FR">France</option>
+              <option value="BR" data-i18n="signup_country_br">Brasil</option>
+              <option value="AR" data-i18n="signup_country_ar">Argentina</option>
+              <option value="CL" data-i18n="signup_country_cl">Chile</option>
+              <option value="CO" data-i18n="signup_country_co">Colômbia</option>
+              <option value="MX" data-i18n="signup_country_mx">México</option>
+              <option value="PE" data-i18n="signup_country_pe">Peru</option>
+              <option value="UY" data-i18n="signup_country_uy">Uruguai</option>
+              <option value="US" data-i18n="signup_country_us">Estados Unidos</option>
+              <option value="CA" data-i18n="signup_country_ca">Canadá</option>
+              <option value="GB" data-i18n="signup_country_gb">Reino Unido</option>
+              <option value="PT" data-i18n="signup_country_pt">Portugal</option>
+              <option value="ES" data-i18n="signup_country_es">Espanha</option>
+              <option value="DE" data-i18n="signup_country_de">Alemanha</option>
+              <option value="FR" data-i18n="signup_country_fr">França</option>
               <option value="" data-i18n="signup_country_other">Outro</option>
             </select>
           </div>
@@ -205,7 +205,7 @@
 
           <button type="submit" id="signup-submit" class="w-full md:w-auto md:px-8 mt-4 bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-xl font-headline font-bold text-lg hover:shadow-lg hover:shadow-primary/20 transition-all active:scale-95 inline-flex items-center justify-center gap-2">
             <span id="signup-submit-label" data-i18n="signup_submit">Criar conta grátis</span>
-            <span class="material-symbols-outlined">arrow_forward</span>
+            <span id="signup-submit-icon" class="material-symbols-outlined">arrow_forward</span>
           </button>
 
           <p id="signup-consent" class="text-xs text-on-surface-variant mt-3"></p>
@@ -235,10 +235,32 @@
       signup_company: 'Empresa',
       signup_industry: 'Setor',
       signup_industry_placeholder: 'Selecione um setor',
+      signup_industry_tech: 'Tech',
+      signup_industry_retail: 'Varejo',
+      signup_industry_healthcare: 'Saúde',
+      signup_industry_finance: 'Finanças',
+      signup_industry_education: 'Educação',
+      signup_industry_government: 'Governo',
+      signup_industry_manufacturing: 'Manufatura',
+      signup_industry_other_label: 'Outro',
       signup_size: 'Tamanho da empresa',
       signup_size_placeholder: 'Selecione o tamanho',
       signup_country: 'País',
       signup_country_other: 'Outro',
+      signup_country_br: 'Brasil',
+      signup_country_ar: 'Argentina',
+      signup_country_cl: 'Chile',
+      signup_country_co: 'Colômbia',
+      signup_country_mx: 'México',
+      signup_country_pe: 'Peru',
+      signup_country_uy: 'Uruguai',
+      signup_country_us: 'Estados Unidos',
+      signup_country_ca: 'Canadá',
+      signup_country_gb: 'Reino Unido',
+      signup_country_pt: 'Portugal',
+      signup_country_es: 'Espanha',
+      signup_country_de: 'Alemanha',
+      signup_country_fr: 'França',
       signup_language: 'Idioma do produto',
       signup_submit: 'Criar conta grátis',
       signup_submitting: 'Enviando…',
@@ -277,10 +299,32 @@
       signup_company: 'Company',
       signup_industry: 'Industry',
       signup_industry_placeholder: 'Select an industry',
+      signup_industry_tech: 'Tech',
+      signup_industry_retail: 'Retail',
+      signup_industry_healthcare: 'Healthcare',
+      signup_industry_finance: 'Finance',
+      signup_industry_education: 'Education',
+      signup_industry_government: 'Government',
+      signup_industry_manufacturing: 'Manufacturing',
+      signup_industry_other_label: 'Other',
       signup_size: 'Company size',
       signup_size_placeholder: 'Select a size',
       signup_country: 'Country',
       signup_country_other: 'Other',
+      signup_country_br: 'Brazil',
+      signup_country_ar: 'Argentina',
+      signup_country_cl: 'Chile',
+      signup_country_co: 'Colombia',
+      signup_country_mx: 'Mexico',
+      signup_country_pe: 'Peru',
+      signup_country_uy: 'Uruguay',
+      signup_country_us: 'United States',
+      signup_country_ca: 'Canada',
+      signup_country_gb: 'United Kingdom',
+      signup_country_pt: 'Portugal',
+      signup_country_es: 'Spain',
+      signup_country_de: 'Germany',
+      signup_country_fr: 'France',
       signup_language: 'Product language',
       signup_submit: 'Create free account',
       signup_submitting: 'Submitting…',
@@ -487,8 +531,14 @@
   function setSubmitting(submitting) {
     const btn = document.getElementById('signup-submit');
     const label = document.getElementById('signup-submit-label');
+    const icon = document.getElementById('signup-submit-icon');
+    if (!btn || !label) return;
     btn.disabled = submitting;
     label.textContent = t(submitting ? 'signup_submitting' : 'signup_submit');
+    if (icon) {
+      icon.textContent = submitting ? 'progress_activity' : 'arrow_forward';
+      icon.classList.toggle('animate-spin', submitting);
+    }
   }
 
   async function handleSubmit(e) {
