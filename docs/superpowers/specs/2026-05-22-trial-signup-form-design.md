@@ -10,7 +10,7 @@ CapyDesk platform v1.22.0+ ships the self-service trial-signup contract. The pla
 
 The full API contract — payload schema, validation rules, status codes, rate limits, CORS notes — lives in `trial-signup-marketing-handover.md` in this repo's root. This spec assumes that document as authoritative on the platform contract and only documents the marketing-site decisions on top of it.
 
-The contract endpoint used here is `POST https://app.capydesk.com.br/api/auth/signup` (resend at `/api/auth/signup/resend`). This URL was confirmed during brainstorming and supersedes the placeholder host in the handover doc.
+The contract endpoint used here is `POST https://app.capydesk.com.br/api/auth/signup` (resend at `POST https://app.capydesk.com.br/api/auth/signup/resend`). **This deviates from the handover doc on two axes:** (1) the host (the doc says `<platform-host>` as a placeholder; the platform owner confirmed `app.capydesk.com.br`), and (2) the path prefix — the doc says `/auth/signup`, but the production HTTP router mounts the auth routes under `/api`. The platform owner confirmed both during brainstorming on 2026-05-22 and they supersede the handover doc. Implementation must use the `/api/`-prefixed paths verbatim. Before merge, the implementer MUST `curl` the production endpoint (or hit it via the dev console with an obviously-malformed body) to confirm a `400` rather than a `404` — a `404` means the path is wrong and ships a broken form.
 
 ## Goals
 
@@ -33,11 +33,16 @@ The contract endpoint used here is `POST https://app.capydesk.com.br/api/auth/si
 
 **New**
 - `signup/index.html` — the dedicated signup page, served at `https://www.capydesk.com.br/signup/`. Self-contained: its own `<head>`, its own copy of the Tailwind config block from `index.html`, its own scoped JS for form state.
-- `js/lang.js` — ~15-line helper exporting `getLang()` (read `localStorage['capydesk-lang']`, fall back to `navigator.language.startsWith('pt') ? 'pt' : 'en'`) and `setLang(lang)` (write the value and dispatch a `capydesk-lang-change` event for page-local code to re-render on).
+
+**Asset path discipline.** Because `signup/index.html` lives one directory deep, every reference to a shared asset (JS, image, CSS, link) MUST use a **root-relative** path starting with `/`. For example: `<script src="/js/lang.js"></script>`, `<img src="/images/capydesk_balao.png">`, `<a href="/">Voltar</a>`, `<a href="/terms">Termos</a>`. Bare relative paths like `js/lang.js` or `images/foo.png` would resolve to `/signup/js/lang.js` and `/signup/images/foo.png` and 404. The existing `index.html` at the repo root uses bare relative paths because it sits at the root; the new page must not blindly copy that pattern. When updating `index.html` to point CTAs at `signup/`, the bare relative `href="signup/"` is correct from the root page (resolves to `/signup/`).
+- `js/lang.js` — small helper loaded as a **plain (non-module) script** (`<script src="/js/lang.js"></script>` from any page; root-relative). It assigns two functions to `window`:
+  - `window.getLang()` — returns `'pt'` or `'en'` (the existing site's page-language tokens). Reads `localStorage['capydesk-lang']`; falls back to `navigator.language.startsWith('pt') ? 'pt' : 'en'`.
+  - `window.setLang(lang)` — writes the value to localStorage and dispatches a `capydesk-lang-change` `CustomEvent` on `window` for page-local code to re-render on.
+  The page-language token (`'pt'` / `'en'`) is intentionally distinct from the **API locale** value the signup form sends. See "Language: page token vs API locale" below for the explicit mapping. No ES module syntax — the existing site has inline `onclick=` handlers calling `setLanguage(...)` globals, which would break under module scripts.
 
 **Modified**
 - `index.html`:
-  - Load `js/lang.js` near the top of the inline script block.
+  - Load `/js/lang.js` (root-relative) near the top of the inline script block.
   - On page load, initialize language from `getLang()` instead of hard-coded `'pt'`.
   - Modify the existing `setLanguage()` to call `setLang()` so the choice persists.
   - **Retire the trial modal:** remove the `modal_trial_*` translation keys in both `pt` and `en` dictionaries, remove the `if (type === 'trial')` branch in the modal renderer, remove the `handleModalForm` trial path. The login modal stays.
@@ -55,29 +60,56 @@ Eight visible inputs, in submission order:
 | 4 | `companyName` | text | yes | empty | non-empty trimmed, ≤255 chars |
 | 5 | `industry` | `<select>` | no | "" (placeholder "Selecione…") | one of the 8 enum values or null |
 | 6 | `companySize` | `<select>` | no | "" (placeholder) | one of `1-10` / `11-50` / `51-200` / `201-1000` / `1000+` or null |
-| 7 | `country` | `<select>` | no | `'BR'` | one of the 15 ISO-2 codes or null (for "Outro") |
-| 8 | `language` | radio pair | no | from `getLang()` | `'pt-BR'` or `'en'` |
+| 7 | `country` | `<select>` | no | `'BR'` | one of the 14 ISO-2 codes or null (for "Outro") |
+| 8 | `language` | radio pair | no | from `getLang()`, mapped via the table below | `'pt-BR'` or `'en'` |
+
+**Language: page token vs API locale.** The site's existing page-language tokens are `'pt'` and `'en'` (see `index.html` `currentLang`). The platform's signup-payload `language` enum is `'pt-BR'` and `'en'`. The signup form maps as follows when initializing the radio default from `window.getLang()` and when serializing the chosen radio value into the payload:
+
+| page token (`getLang()`) | radio default value sent to API |
+|---|---|
+| `'pt'` | `'pt-BR'` |
+| `'en'` | `'en'` |
+
+The radio input `value=` attributes are `'pt-BR'` and `'en'` directly (the API values), so submission can read the value attribute without a second mapping step. The radio labels render the human-readable bilingual strings (Português / English).
 
 **Hidden / auto-sent:** `timezone` from `Intl.DateTimeFormat().resolvedOptions().timeZone`. All other optional fields per the contract (`website`, `phone`, `primaryContactEmail`, `addressLine1`, `addressLine2`, `city`, `stateRegion`, `postalCode`, `taxId`) are sent as explicit `null`.
 
 **Industry options** (8 per handover): Tech, Retail, Healthcare, Finance, Education, Government, Manufacturing, Other. Labels translated; submitted values are the English strings.
 
-**Country options** (15 + Outro): BR, AR, CL, CO, MX, PE, UY, US, CA, GB, PT, ES, DE, FR — plus "Outro / Other" which submits `null`. Default: `BR`.
+**Country options** (14 ISO-2 codes + "Outro"): BR, AR, CL, CO, MX, PE, UY, US, CA, GB, PT, ES, DE, FR — plus "Outro / Other" which submits `null`. Default selection: `BR`.
 
 **Empty-to-null coercion:** any empty optional string is coerced to `null` before submission (so the placeholder option on `industry` is not transmitted as `""`).
 
 ### State machine
 
 ```
-idle  ──submit──►  submitting  ──202──►  sent
-                       │                   │
-                       │                   └──resend──► submitting  → toast on return, button disabled 60s
+idle  ──submit──►  submitting  ──202──►  sent ◄────────────┐
+                       │                   │               │
+                       │                   └──resend─►  resending
+                       │                                   │
+                       │                                   ├──202──► success toast,
+                       │                                   │         button cooldown 60s,
+                       │                                   │         return to `sent`
+                       │                                   │
+                       │                                   ├──429──► error toast (rate),
+                       │                                   │         button cooldown 60s,
+                       │                                   │         return to `sent`
+                       │                                   │
+                       │                                   ├──5xx──► error toast (server),
+                       │                                   │         button cooldown 5s,
+                       │                                   │         return to `sent`
+                       │                                   │
+                       │                                   └──network─► error toast (network),
+                       │                                                button cooldown 5s,
+                       │                                                return to `sent`
                        │
                        ├──400──► error_field   (re-render form, message under offending field)
                        ├──429──► error_rate    (banner above form)
                        ├──5xx──► error_server  (banner above form with "Tentar novamente")
                        └──network─► error_network (same banner as 5xx)
 ```
+
+**Cooldown rationale.** The 60s cooldown after `202` or `429` is intentional: 202 means "we just sent the email — no point spamming", and 429 means "the platform already throttled us — back off." The 5s cooldown after `5xx`/network errors is short because the user should be allowed to retry quickly when the failure is on our side and unrelated to abuse. **The cooldown timer is decoupled from response success** — every resend attempt sets some cooldown; the duration depends on the outcome.
 
 ### Submit handler behavior
 
@@ -87,21 +119,49 @@ idle  ──submit──►  submitting  ──202──►  sent
 4. `fetch(PLATFORM_API + '/api/auth/signup', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(payload) })`, wrapped in an `AbortController` with a 15-second timeout.
 5. Branch on `res.status`:
    - `202` → transition to `sent`.
-   - `400` → parse `{error}`. Best-effort substring match against known field names ("email", "firstName", "lastName", "companyName", "industry", "companySize", "country", "language", "website") to attach the message under that field. If no field name appears in the message, show as a global banner. The platform's exact 400 message format is not contractually documented; treat the message as opaque human-readable text.
+   - `400` → parse `{error}`. Best-effort substring match against the names of **fields that are visible in this form**: `email`, `firstName`, `lastName`, `companyName`, `industry`, `companySize`, `country`, `language`. If a match is found, attach the message as inline text under that field. **If the message mentions a field this form does not render** (e.g. `website`, `phone`, `addressLine1`, etc. — all auto-sent as `null` but still validated server-side), or if no field name appears, show the message in a global banner above the form instead. The platform's exact 400 message format is not contractually documented; treat the message as opaque human-readable text.
    - `429` → rate banner.
    - any other 4xx/5xx → server banner.
    - thrown exception → network banner.
 6. No artificial delay. The platform already normalizes to ≥200ms.
 
+### Untrusted-string handling (XSS / correctness)
+
+All dynamic strings that originate outside the spec-controlled translation dictionaries MUST be inserted via `textContent` or DOM-node construction, never via `innerHTML` or template-literal HTML interpolation.
+
+**Translation dictionaries are plain text.** No string in the `pt` or `en` translation dictionary contains markdown, HTML tags, or template placeholders to be parsed. Rich text (bold spans, link anchors) is composed by the page-local renderer via explicit DOM `createElement` calls. The renderer takes plain-text fragments from the dictionary and structural elements (anchors, strong tags) it builds itself, then assembles them with `appendChild`.
+
+**Concrete composition rules:**
+
+- **Success body** — render as a `<p>` containing, in order:
+  1. A `Text` node with `signup_sent_body_prefix` + a single space.
+  2. A `<strong>` whose `textContent` is the user's submitted email (read back from form state, never from a URL parameter or platform response).
+  3. A `Text` node with `signup_sent_body_suffix`.
+
+- **LGPD consent** — render as a `<p>` containing, in order:
+  1. `Text(signup_consent_prefix + " ")`.
+  2. `<a href="/terms">` whose `textContent` is `signup_consent_terms`.
+  3. `Text(" " + signup_consent_middle + " ")`.
+  4. `<a href="/privacy">` whose `textContent` is `signup_consent_privacy`.
+  5. `Text(signup_consent_suffix)`.
+
+- **Resend cooldown label** — the button label during cooldown is composed by plain string concatenation, not template parsing. Dictionary values do not contain leading/trailing whitespace; the renderer inserts whitespace explicitly. The button's `textContent` is set to exactly: `signup_resend_cooldown_prefix + " " + String(remainingSeconds) + signup_resend_cooldown_suffix`. Note the space sits between prefix and number only — the suffix is concatenated tight against the number so the rendered output is `Reenviar em 60s` / `Resend in 60s` (not `60 s`). The numeric value is the only dynamic piece; everything else is plain text from the dictionary. No `{}` placeholder parsing is performed anywhere.
+
+- **Platform 400 error message** — set the target node's `textContent` to the raw string. Never `innerHTML`-assign. The handover doc does not constrain the message to plain text.
+
+- **Field labels, placeholders, button labels** — direct `textContent` or `placeholder=` assignment from the dictionary. Plain text only.
+
+This applies to every dynamic value the platform returns or the user types — assume the next contract change is hostile.
+
 ### Success view
 
 Replaces the form in-place (no navigation). Contents:
 
-- Mascot illustration (`images/capydesk_balao.png`, sized smaller than the home hero).
-- Heading: "Confira seu e-mail" / "Check your email".
-- Body: "Enviamos um link de verificação para **{email}**. Pode levar até 30 segundos para chegar."
+- Mascot illustration (`/images/capydesk_balao.png` — root-relative per asset path discipline above; sized smaller than the home hero).
+- Heading: "Confira seu e-mail" / "Check your email" (`signup_sent_title`).
+- Body composed per the rules in "Untrusted-string handling": prefix text + `<strong>` with the user's email + suffix text. Rendered as: "Enviamos um link de verificação para **\<typed-email\>**. Pode levar até 30 segundos para chegar." where the bold span is a real `<strong>` DOM node.
 - Microcopy: "Próximo passo: clique no link e escolha uma senha. Leva 30 segundos."
-- Resend link: "Não recebeu? **Reenviar e-mail**" — POSTs `{email: form.email}` to `/api/auth/signup/resend`, shows a toast "E-mail reenviado. Verifique sua caixa em até 30 segundos.", disables itself for 60 seconds with a visible countdown ("Reenviar em 45s"). The 60s client cooldown is intentionally more conservative than the platform's 3-per-15-min cap.
+- Resend area: a `<p>` containing the prompt text (`signup_resend_prompt`) followed by a `<button>` whose default label is `signup_resend`. Clicking the button POSTs `{email: form.email}` to `/api/auth/signup/resend`. On `202` it shows the success toast and starts the 60s cooldown; on `429` it shows the rate toast and starts the 60s cooldown (same as 202: don't pile on); on `5xx`/network it shows the matching error toast and starts a 5s cooldown so the user can retry quickly when the failure is on our side. During cooldown the button is disabled and its `textContent` is the composed cooldown label (see Untrusted-string handling). When cooldown reaches 0 the button is re-enabled and its label restored to `signup_resend`. The 60s client cooldown after 202/429 is intentionally more conservative than the platform's 3-per-15-min cap.
 - Footer link: "Voltar para o site" → `/`.
 
 First heading receives focus on transition to `sent` so screen readers announce the state change.
@@ -141,7 +201,7 @@ Concrete styling:
 - **Card:** `bg-surface-container-lowest` on `surface` background (tonal layering, no border), `rounded-2xl`, `p-8 md:p-10`, ambient shadow `shadow-[0_8px_40px_-12px_rgba(26,28,30,0.08)]`.
 - **Inputs:** `bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/30` — matches the modal style being retired so visual vocabulary is consistent.
 - **Submit button:** gradient `from-primary to-primary-container`, `rounded-xl`, Plus Jakarta Sans, `text-lg`, full-width on mobile / auto on desktop. Matches the home hero CTA.
-- **Mascot:** `images/capydesk_balao.png` positioned `absolute bottom-[-40px] right-[-30px]` relative to the card, `z-0` so it sits behind the card's edges (Contextual Guide pattern from DESIGN.md §5).
+- **Mascot:** `/images/capydesk_balao.png` (root-relative) positioned `absolute bottom-[-40px] right-[-30px]` relative to the card, `z-0` so it sits behind the card's edges (Contextual Guide pattern from DESIGN.md §5).
 - **Mobile:** card becomes full-width with `p-6`; name fields stack; mascot moves to a small badge above the heading.
 - **No dark-mode toggle** on signup — matches the home page (which doesn't expose one to users either, even though the CSS supports it).
 
@@ -164,13 +224,23 @@ Concrete styling:
 | `signup_language` | Idioma do produto | Product language |
 | `signup_submit` | Criar conta grátis | Create free account |
 | `signup_submitting` | Enviando… | Submitting… |
-| `signup_consent` | Ao criar sua conta você concorda com os [Termos](/terms) e a [Política de Privacidade](/privacy). | By creating your account you agree to the [Terms](/terms) and [Privacy Policy](/privacy). |
+| `signup_consent_prefix` | Ao criar sua conta você concorda com os | By creating your account you agree to the |
+| `signup_consent_terms` | Termos de Uso | Terms of Use |
+| `signup_consent_middle` | e a | and the |
+| `signup_consent_privacy` | Política de Privacidade | Privacy Policy |
+| `signup_consent_suffix` | . | . |
 | `signup_sent_title` | Confira seu e-mail | Check your email |
-| `signup_sent_body` | Enviamos um link de verificação para **{email}**. Pode levar até 30 segundos para chegar. | We sent a verification link to **{email}**. It can take up to 30 seconds to arrive. |
+| `signup_sent_body_prefix` | Enviamos um link de verificação para | We sent a verification link to |
+| `signup_sent_body_suffix` | . Pode levar até 30 segundos para chegar. | . It can take up to 30 seconds to arrive. |
 | `signup_sent_next` | Próximo passo: clique no link e escolha uma senha. Leva 30 segundos. | Next step: click the link and pick a password. Takes 30 seconds. |
+| `signup_resend_prompt` | Não recebeu? | Didn't get it? |
 | `signup_resend` | Reenviar e-mail | Resend email |
-| `signup_resend_cooldown` | Reenviar em {n}s | Resend in {n}s |
+| `signup_resend_cooldown_prefix` | Reenviar em | Resend in |
+| `signup_resend_cooldown_suffix` | s | s |
 | `signup_resend_toast` | E-mail reenviado. Verifique sua caixa em até 30 segundos. | Email resent. Check your inbox within 30 seconds. |
+| `signup_resend_error_rate` | Aguarde alguns minutos antes de tentar de novo. | Please wait a few minutes before trying again. |
+| `signup_resend_error_server` | Não conseguimos reenviar agora. Tente em alguns segundos. | We couldn't resend just now. Try again in a few seconds. |
+| `signup_resend_error_network` | Sem conexão. Verifique sua internet. | No connection. Check your internet. |
 | `signup_error_rate` | Recebemos muitos cadastros da sua rede. Aguarde alguns minutos e tente novamente. | Too many signups from your network. Please wait a few minutes. |
 | `signup_error_server` | Algo deu errado do nosso lado. Tente novamente em instantes. | Something went wrong on our end. Try again shortly. |
 | `signup_error_network` | Sem conexão. Verifique sua internet e tente novamente. | No connection. Check your internet and try again. |
@@ -179,7 +249,7 @@ Concrete styling:
 | `signup_back` | Voltar para o site | Back to the site |
 | `signup_header_login` | Entrar | Sign in |
 
-Industry option labels (8) and country option labels (15) are also bilingual; their submitted values are stable identifiers (English strings for industry, ISO-2 codes for country).
+Industry option labels (8) and country option labels (14 + "Outro") are also bilingual; their submitted values are stable identifiers (English strings for industry, ISO-2 codes for country; "Outro" submits `null`).
 
 ## Testing approach
 
@@ -215,9 +285,21 @@ The implementation plan will turn these into actual steps; this section captures
 - Set a password → land authenticated.
 - Coordinate with platform team to delete the smoke-test tenant.
 
+## Launch-blocking prerequisites
+
+These items are not implemented by this work but **must be resolved before the new `/signup/` page is exposed to public traffic**. The implementer should not flip the production CTAs to point at `/signup/` until each item is checked off.
+
+1. **`/terms` and `/privacy` destinations.** The inline LGPD consent notice in this design links to `/terms` and `/privacy`. Those pages do not exist in this repo as of 2026-05-22. Before public launch, ONE of the following must be true:
+   - (a) Real Terms-of-Use and Privacy-Policy pages live at `/terms/` and `/privacy/` on this same domain, OR
+   - (b) The consent-text `<a>` `href` attributes are redirected to an existing canonical legal page (e.g. a Notion/Confluence external URL legal has approved), with the spec updated to reflect the actual hrefs used.
+
+   Shipping the page with hrefs that 404 is explicitly not acceptable — it makes the LGPD notice dishonest. The implementation may set the hrefs to a temporary placeholder (e.g. `mailto:legal@capydesk.com.br`) for staging, but the launch checklist must require resolving this before traffic.
+
+2. **CORS allow-list.** Before merging, confirm with the platform team that both `https://capydesk.com.br` and `https://www.capydesk.com.br` are on `SIGNUP_CORS_ORIGINS`. A 403 from the browser on submit means CORS is wrong, not a bug in this code. The handover doc calls this out explicitly.
+
+3. **Endpoint smoke.** `curl -X POST https://app.capydesk.com.br/api/auth/signup -H 'Content-Type: application/json' -d '{}'` from any network must return a `400` (or `429` if you're rate-limited), not a `404`. A `404` means the `/api/` path prefix is wrong and this design is built on a false premise — escalate to the platform owner before writing code.
+
 ## Known follow-ups (not blocking this work)
 
-1. `/terms` and `/privacy` pages do not yet exist. The inline consent notice links to them anyway. Before this ships to prod, either the pages need to exist or the links need to be temporarily redirected to a placeholder. Tracked separately.
-2. The "Agendar Demo" CTA on the home page still anchors to `#contact`. Out of scope.
-3. If the marketing site needs to live on both `capydesk.com.br` and `www.capydesk.com.br`, both origins must be on the platform's `SIGNUP_CORS_ORIGINS`. Confirm hostname strategy with infra before launch.
-4. If signup spam emerges, the joint plan with the platform team is Cloudflare Turnstile — coordinate at both layers, not just the form.
+1. The "Agendar Demo" CTA on the home page still anchors to `#contact`. Out of scope.
+2. If signup spam emerges, the joint plan with the platform team is Cloudflare Turnstile — coordinate at both layers, not just the form.
