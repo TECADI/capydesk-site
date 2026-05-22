@@ -25,6 +25,7 @@
 <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
 <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
 <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script src="js/lang.js"></script>
 <script id="tailwind-config">
         tailwind.config = {
             darkMode: "class",
@@ -269,7 +270,7 @@
 <button id="lang-en" onclick="setLanguage('en')" class="px-2 py-1 text-[10px] font-bold rounded text-on-surface-variant hover:bg-surface-container-high transition-colors">EN</button>
 </div>
 <a href="https://app.capydesk.com.br" class="hidden sm:block font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:bg-[#EFEDF1] px-4 py-2 rounded-lg transition-all active:scale-95" data-i18n="nav_login">Entrar</a>
-<button onclick="openModal('trial')" class="hidden sm:block bg-gradient-to-br from-primary to-primary-container text-white px-6 py-2.5 rounded-lg font-headline text-sm font-semibold shadow-sm active:scale-95 transition-all" data-i18n="nav_trial">Teste Grátis</button>
+<a href="signup/" class="hidden sm:block bg-gradient-to-br from-primary to-primary-container text-white px-6 py-2.5 rounded-lg font-headline text-sm font-semibold shadow-sm active:scale-95 transition-all text-center" data-i18n="nav_trial">Teste Grátis</a>
 <!-- Mobile hamburger -->
 <button id="hamburger-btn" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-high transition-colors">
 <span class="material-symbols-outlined">menu</span>
@@ -284,7 +285,7 @@
 <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="#contact" data-i18n="nav_contact">Contato</a>
 <div class="flex gap-3 pt-2 border-t border-outline-variant/20">
 <a href="https://app.capydesk.com.br" class="flex-1 text-center font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2.5 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition-all" data-i18n="nav_login">Entrar</a>
-<button onclick="openModal('trial'); toggleMobileMenu();" class="flex-1 bg-gradient-to-br from-primary to-primary-container text-white py-2.5 rounded-lg font-headline text-sm font-semibold" data-i18n="nav_trial">Teste Grátis</button>
+<a href="signup/" onclick="toggleMobileMenu();" class="flex-1 text-center bg-gradient-to-br from-primary to-primary-container text-white py-2.5 rounded-lg font-headline text-sm font-semibold" data-i18n="nav_trial">Teste Grátis</a>
 </div>
 </div>
 </div>
@@ -304,7 +305,7 @@
                 Capacite sua equipe de TI com o CapyDesk. Gerencie chamados, rastreie hardware via QR Code e automatize fluxos complexos em uma única plataforma intuitiva.
             </p>
 <div class="flex flex-col sm:flex-row gap-4">
-<button onclick="openModal('trial')" class="bg-secondary text-white px-8 py-4 rounded-xl font-headline font-bold text-lg hover:shadow-lg hover:shadow-secondary/20 transition-all active:scale-95" data-i18n="hero_cta_trial">Iniciar Teste Grátis</button>
+<a href="signup/" class="bg-secondary text-white px-8 py-4 rounded-xl font-headline font-bold text-lg hover:shadow-lg hover:shadow-secondary/20 transition-all active:scale-95 text-center inline-block" data-i18n="hero_cta_trial">Iniciar Teste Grátis</a>
 <button onclick="openModal('demo')" class="bg-surface-container-highest text-primary px-8 py-4 rounded-xl font-headline font-bold text-lg hover:bg-surface-container-high transition-all active:scale-95 flex items-center justify-center gap-2">
 <span class="material-symbols-outlined">play_circle</span>
 <span data-i18n="hero_cta_demo">Agendar Demo</span>
@@ -541,7 +542,7 @@
 <span class="material-symbols-outlined text-secondary text-lg">check_circle</span> <span data-i18n="plan_basic_f3">Base de Ativos (Básica)</span>
 </li>
 </ul>
-<button onclick="openModal('trial')" class="w-full py-3 rounded-xl border border-primary text-primary font-bold hover:bg-primary hover:text-white transition-all" data-i18n="plan_basic_cta">Escolher Básico</button>
+<a href="signup/" class="w-full block text-center py-3 rounded-xl border border-primary text-primary font-bold hover:bg-primary hover:text-white transition-all" data-i18n="plan_basic_cta">Escolher Básico</a>
 </div>
 <!-- Pro -->
 <div class="bg-primary text-white p-10 rounded-[2rem] ambient-shadow flex flex-col relative scale-105 border border-white/10 overflow-hidden">
@@ -566,7 +567,7 @@
 <span class="material-symbols-outlined text-tertiary-fixed-dim text-lg">check_circle</span> <span data-i18n="plan_pro_f4">Acesso ao App Mobile</span>
 </li>
 </ul>
-<button onclick="openModal('trial')" class="w-full py-3 rounded-xl bg-secondary text-white font-bold hover:bg-secondary/90 transition-all shadow-lg shadow-secondary/20" data-i18n="plan_pro_cta">Escolher Pro</button>
+<a href="signup/" class="w-full block text-center py-3 rounded-xl bg-secondary text-white font-bold hover:bg-secondary/90 transition-all shadow-lg shadow-secondary/20" data-i18n="plan_pro_cta">Escolher Pro</a>
 </div>
 <!-- Enterprise -->
 <div class="bg-surface-container-lowest p-10 rounded-[2rem] border border-outline-variant/20 flex flex-col relative overflow-hidden">
@@ -870,11 +871,6 @@
             footer_legal: "Legal", footer_privacy: "Privacidade", footer_terms: "Termos de Uso", footer_security: "Segurança",
             footer_copyright: "\u00a9 2026 CapyDesk Inc.",
             // Modals
-            modal_trial_title: "Iniciar Teste Grátis",
-            modal_trial_body: "Crie sua conta e comece a usar o CapyDesk gratuitamente por 14 dias. Nenhum cartão de crédito necessário.",
-            modal_trial_name: "Seu Nome",
-            modal_trial_email: "E-mail Corporativo",
-            modal_trial_submit: "Criar Conta Grátis",
             modal_demo_title: "Agendar uma Demo",
             modal_demo_body: "Nossos especialistas vão apresentar a plataforma e responder todas as suas dúvidas.",
             modal_demo_name: "Seu Nome",
@@ -917,7 +913,6 @@
             // Toast
             toast_contact_success: "Mensagem enviada com sucesso! Entraremos em contato em breve.",
             toast_contact_error: "Erro ao enviar. Tente novamente ou envie um e-mail diretamente.",
-            toast_trial_success: "Conta criada! Verifique seu e-mail para ativar.",
             toast_demo_success: "Demo agendada! Confira seu e-mail para os detalhes.",
             toast_login_success: "Login realizado com sucesso!",
             toast_sales_success: "Solicitação enviada! Nossa equipe entrará em contato."
@@ -986,11 +981,6 @@
             footer_legal: "Legal", footer_privacy: "Privacy", footer_terms: "Terms of Use", footer_security: "Security",
             footer_copyright: "\u00a9 2026 CapyDesk Inc.",
             // Modals
-            modal_trial_title: "Start Free Trial",
-            modal_trial_body: "Create your account and start using CapyDesk free for 14 days. No credit card required.",
-            modal_trial_name: "Your Name",
-            modal_trial_email: "Corporate Email",
-            modal_trial_submit: "Create Free Account",
             modal_demo_title: "Schedule a Demo",
             modal_demo_body: "Our specialists will walk you through the platform and answer all your questions.",
             modal_demo_name: "Your Name",
@@ -1033,18 +1023,18 @@
             // Toast
             toast_contact_success: "Message sent successfully! We'll get back to you shortly.",
             toast_contact_error: "Failed to send. Please try again or email us directly.",
-            toast_trial_success: "Account created! Check your email to activate.",
             toast_demo_success: "Demo scheduled! Check your email for details.",
             toast_login_success: "Successfully signed in!",
             toast_sales_success: "Request sent! Our team will be in touch."
         }
     };
 
-    let currentLang = 'pt';
+    let currentLang = window.getLang();
     let isAnnual = true;
 
     function setLanguage(lang) {
         currentLang = lang;
+        window.setLang(lang);
         const root = document.getElementById('html-root');
         root.setAttribute('lang', lang === 'pt' ? 'pt-BR' : 'en');
         document.title = translations[lang].page_title;
@@ -1145,16 +1135,7 @@
 
         let html = '';
 
-        if (type === 'trial') {
-            title.textContent = t.modal_trial_title;
-            html = `
-                <p class="text-on-surface-variant mb-6">${t.modal_trial_body}</p>
-                <form onsubmit="handleModalForm(event, 'trial')" class="space-y-4">
-                    <input required type="text" name="name" placeholder="${t.modal_trial_name}" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/20 placeholder:text-outline-variant"/>
-                    <input required type="email" name="email" placeholder="${t.modal_trial_email}" class="w-full bg-surface-container-low border-none rounded-xl p-4 focus:ring-2 focus:ring-secondary/20 placeholder:text-outline-variant"/>
-                    <button type="submit" class="w-full bg-secondary text-white py-4 rounded-xl font-headline font-bold text-lg hover:shadow-xl hover:shadow-secondary/20 transition-all active:scale-95">${t.modal_trial_submit}</button>
-                </form>`;
-        } else if (type === 'demo') {
+        if (type === 'demo') {
             title.textContent = t.modal_demo_title;
             html = `
                 <p class="text-on-surface-variant mb-6">${t.modal_demo_body}</p>
@@ -1173,7 +1154,7 @@
                     <button type="submit" class="w-full bg-gradient-to-br from-primary to-primary-container text-white py-4 rounded-xl font-headline font-bold text-lg hover:shadow-xl transition-all active:scale-95">${t.modal_login_submit}</button>
                     <div class="flex justify-between text-sm">
                         <a href="#" class="text-secondary hover:underline">${t.modal_login_forgot}</a>
-                        <a href="#" onclick="event.preventDefault(); closeModal(); setTimeout(() => openModal('trial'), 300);" class="text-secondary hover:underline">${t.modal_login_signup}</a>
+                        <a href="signup/" onclick="closeModal();" class="text-secondary hover:underline">${t.modal_login_signup}</a>
                     </div>
                 </form>`;
         } else if (type === 'contact-sales') {
@@ -1223,8 +1204,7 @@
 
             let message = '';
             if (response.ok) {
-                if (type === 'trial') message = t.toast_trial_success;
-                else if (type === 'demo') message = t.toast_demo_success;
+                if (type === 'demo') message = t.toast_demo_success;
                 else if (type === 'sales') message = t.toast_sales_success;
                 closeModal();
                 showToast(message);
@@ -1383,6 +1363,7 @@
         document.getElementById('cookie-banner').classList.remove('show');
     }
 
+    setLanguage(currentLang);
     showCookieBanner();
 
     // ==========================================
