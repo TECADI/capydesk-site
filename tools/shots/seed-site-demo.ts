@@ -14,9 +14,11 @@
  * (one nested AND/OR, one time-based, one suppressed by a bulk edit), 149
  * tickets in every status including the three waiting states, live approval
  * links, 30 assets with user and group custody, three vendors, three repair
- * orders (one with a loaner), one outbound webhook, and renames the tenant
- * and its portal to "Capivara Logística S.A.". Everyone is invented; every
- * address is `@demo.example`.
+ * orders (one with a loaner), one outbound webhook, the public help center
+ * (on the dev root domain, with its own category of 12 public articles), four weeks of KB reading/search telemetry, and
+ * renames the tenant and its portal to "Capivara Logística S.A.". Everyone is
+ * invented; every address is `@demo.example`. The live approval links are
+ * written to `backend/.site-demo-approval-links.json` for the capture script.
  *
  * ⚠ LOCAL ONLY, same interlock as `seed-kb-manual-demo.ts`: refuses unless
  * BOTH the HTTP base and the database host are local. It never sends e-mail.
@@ -44,7 +46,11 @@
  *      timestamp of that ticket (history, comments, SLA, pauses, automation
  *      log, tags, time entries) is mapped onto the planned timeline, and the
  *      SLA deadlines are recomputed with the product's own
- *      `calculateDeadline` on the back-dated start.
+ *      `calculateDeadline` on the back-dated start. Assets, custody
+ *      (acknowledged through the API by each holder first) and repair orders
+ *      are moved onto a plausible past the same way;
+ *   5. KB telemetry (article views, searches): four weeks of history, which
+ *      the API — it records "now" and de-duplicates — cannot produce.
  *
  * Usage (backend on BASE, dev database via DB_* env, from backend/):
  *   bun run scripts/seed-site-demo.ts            # build (refuses if already built)
@@ -70,6 +76,101 @@ const TENANT = 'de300000-0000-4000-8000-00000000c0de';
 const PASSWORD = 'KbManual!2026';
 const COMPANY = 'Capivara Logística S.A.';
 const WEBHOOK_URL = 'https://integracao.demo.example/webhooks/capydesk';
+/**
+ * The public help center's subdomain. The host is `<slug>.<KB_PUBLIC_ROOT_DOMAIN>`
+ * — on a dev backend `capivara.kb.capydesk.local`, a name that only resolves
+ * where a browser is told to map it to 127.0.0.1 (the capture script does).
+ */
+const PUBLIC_SUBDOMAIN = 'capivara';
+const PUBLIC_HOST = `${PUBLIC_SUBDOMAIN}.${process.env.KB_PUBLIC_ROOT_DOMAIN || 'kb.capydesk.local'}`;
+/**
+ * The public help center's own content: one category of customer-facing
+ * articles (pt-BR + en-US, audience "public"). The KB seed's articles are
+ * all internal or tenant-only and stay untouched.
+ */
+const PUBLIC_CATEGORY = {slug: 'clientes', title: 'Clientes e transportadoras', icon: 'local_shipping', description: 'Entregas, coletas, notas fiscais e ocorrências.'};
+type PubBlock = {p: string} | {ul: string[]};
+interface PubText {title: string; slug: string; excerpt: string; blocks: PubBlock[]}
+const PUBLIC_SECTIONS: Array<{slug: string; title: string; description: string; articles: Array<{pt: PubText; en: PubText}>}> = [
+  {slug: 'entregas', title: 'Entregas e rastreamento', description: 'Onde está a sua carga e quando ela chega.', articles: [
+    {
+      pt: {title: 'Como rastrear sua entrega', slug: 'como-rastrear-sua-entrega', excerpt: 'Acompanhe a carga pelo número do pedido ou da nota fiscal.', blocks: [
+        {p: 'Você pode acompanhar a entrega a qualquer momento pelo portal do cliente, com o número do pedido ou da nota fiscal.'},
+        {ul: ['Abra o portal do cliente e escolha "Rastrear carga".', 'Informe o número do pedido ou a chave da nota fiscal.', 'Veja cada etapa: separação, expedição, em trânsito e entregue.']},
+        {p: 'Se o status não mudar em 24 horas úteis, abra uma ocorrência e nossa equipe verifica com a transportadora.'},
+      ]},
+      en: {title: 'How to track your delivery', slug: 'how-to-track-your-delivery', excerpt: 'Follow your shipment by order or invoice number.', blocks: [
+        {p: 'You can follow a delivery at any time in the customer portal, using the order number or the invoice number.'},
+        {ul: ['Open the customer portal and choose "Track shipment".', 'Enter the order number or the invoice key.', 'See every step: picking, dispatch, in transit and delivered.']},
+        {p: 'If the status does not change within 24 business hours, report an issue and our team checks with the carrier.'},
+      ]},
+    },
+    {
+      pt: {title: 'Prazos de entrega por região', slug: 'prazos-de-entrega-por-regiao', excerpt: 'Quantos dias úteis cada região leva a partir da expedição.', blocks: [
+        {p: 'Os prazos contam em dias úteis a partir da expedição no centro de distribuição.'},
+        {ul: ['Capitais do Sudeste: 1 a 2 dias úteis.', 'Interior do Sudeste e Sul: 2 a 4 dias úteis.', 'Centro-Oeste e Nordeste: 3 a 6 dias úteis.', 'Norte: 5 a 9 dias úteis.']},
+      ]},
+      en: {title: 'Delivery times by region', slug: 'delivery-times-by-region', excerpt: 'How many business days each region takes after dispatch.', blocks: [
+        {p: 'Delivery times are counted in business days from dispatch at the distribution center.'},
+        {ul: ['Southeast state capitals: 1 to 2 business days.', 'Southeast countryside and South: 2 to 4 business days.', 'Center-West and Northeast: 3 to 6 business days.', 'North: 5 to 9 business days.']},
+      ]},
+    },
+  ]},
+  {slug: 'coletas', title: 'Coletas e agendamento', description: 'Agende coletas e entregas nos nossos CDs.', articles: [
+    {
+      pt: {title: 'Agendar uma coleta', slug: 'agendar-uma-coleta', excerpt: 'Peça a coleta com 24 horas de antecedência.', blocks: [
+        {p: 'Coletas são agendadas com pelo menos 24 horas de antecedência, de segunda a sábado.'},
+        {ul: ['Informe o endereço, o volume e o peso aproximado.', 'Escolha a janela de horário.', 'Deixe a nota fiscal pronta para o motorista.']},
+      ]},
+      en: {title: 'Schedule a pickup', slug: 'schedule-a-pickup', excerpt: 'Request a pickup 24 hours in advance.', blocks: [
+        {p: 'Pickups are scheduled at least 24 hours in advance, Monday to Saturday.'},
+        {ul: ['Give the address, the volume and the approximate weight.', 'Choose a time window.', 'Have the invoice ready for the driver.']},
+      ]},
+    },
+    {
+      pt: {title: 'Janelas de recebimento nos CDs', slug: 'janelas-de-recebimento-nos-cds', excerpt: 'Horários de doca para fornecedores e transportadoras.', blocks: [
+        {p: 'Cada CD recebe cargas em janelas agendadas. Chegar fora da janela pode levar a carga para o fim da fila.'},
+        {ul: ['CD Cajamar: segunda a sábado, das 6h às 22h.', 'CD Contagem: segunda a sábado, das 6h às 22h.', 'Matriz Campinas: segunda a sexta, das 8h às 17h.']},
+      ]},
+      en: {title: 'Receiving windows at our DCs', slug: 'receiving-windows-at-our-dcs', excerpt: 'Dock hours for suppliers and carriers.', blocks: [
+        {p: 'Each distribution center receives loads in scheduled windows. Arriving outside your window may send the load to the end of the queue.'},
+        {ul: ['Cajamar DC: Monday to Saturday, 6 am to 10 pm.', 'Contagem DC: Monday to Saturday, 6 am to 10 pm.', 'Campinas head office: Monday to Friday, 8 am to 5 pm.']},
+      ]},
+    },
+  ]},
+  {slug: 'notas-e-ocorrencias', title: 'Notas fiscais e ocorrências', description: 'Segunda via, avarias e extravios.', articles: [
+    {
+      pt: {title: 'Segunda via de nota fiscal', slug: 'segunda-via-de-nota-fiscal', excerpt: 'Baixe o XML ou o DANFE de qualquer entrega.', blocks: [
+        {p: 'O XML e o DANFE de cada entrega ficam disponíveis no portal do cliente por cinco anos.'},
+        {ul: ['Abra "Notas fiscais" no portal do cliente.', 'Filtre por período ou pelo número do pedido.', 'Baixe o XML ou o PDF do DANFE.']},
+      ]},
+      en: {title: 'Get a copy of an invoice', slug: 'get-a-copy-of-an-invoice', excerpt: 'Download the XML or the PDF of any delivery invoice.', blocks: [
+        {p: 'The XML and the PDF invoice of every delivery stay available in the customer portal for five years.'},
+        {ul: ['Open "Invoices" in the customer portal.', 'Filter by period or by order number.', 'Download the XML or the PDF.']},
+      ]},
+    },
+    {
+      pt: {title: 'Registrar avaria ou extravio', slug: 'registrar-avaria-ou-extravio', excerpt: 'O que fazer quando a carga chega danificada ou incompleta.', blocks: [
+        {p: 'Registre a ocorrência em até 7 dias corridos após o recebimento.'},
+        {ul: ['Anote a avaria no comprovante de entrega, na frente do motorista.', 'Tire fotos da embalagem e do produto.', 'Abra a ocorrência informando a nota fiscal e anexando as fotos.']},
+        {p: 'Nossa equipe responde em até 2 dias úteis com o próximo passo.'},
+      ]},
+      en: {title: 'Report damaged or missing goods', slug: 'report-damaged-or-missing-goods', excerpt: 'What to do when a load arrives damaged or incomplete.', blocks: [
+        {p: 'Report the issue within 7 calendar days of receiving the goods.'},
+        {ul: ['Note the damage on the proof of delivery, in front of the driver.', 'Take photos of the packaging and the product.', 'Report the issue with the invoice number and the photos.']},
+        {p: 'Our team answers within 2 business days with the next step.'},
+      ]},
+    },
+  ]},
+];
+/** Every KB view row this script writes carries a session id with this prefix. */
+const VIEW_SESSION_PREFIX = 'site-demo-';
+/**
+ * Where the live approval links are written (JSON), for the capture script:
+ * the database keeps only their hashes. Local fixture tokens, in the
+ * throwaway worktree, never committed.
+ */
+const LINKS_FILE = process.env.SITE_DEMO_LINKS_FILE ?? `${import.meta.dir}/../.site-demo-approval-links.json`;
 
 const KNOWN = new Set(['--reset', '--remove']);
 const unknownArgs = process.argv.slice(2).filter(a => !KNOWN.has(a));
@@ -293,6 +394,18 @@ async function removeOurs(): Promise<void> {
     const tk = await tx`SELECT id FROM tickets WHERE tenant_id = ${t} AND requester_id = ANY(${NEW_IDS}::uuid[])`;
     const ticketIds = tk.map(r => (r as {id: string}).id);
     await tx`DELETE FROM webhook_subscriptions WHERE tenant_id = ${t} AND url = ${WEBHOOK_URL}`;
+    // KB telemetry this script wrote (step 13): our session ids, our searchers.
+    await tx`DELETE FROM kb_article_views WHERE tenant_id = ${t} AND session_id LIKE ${VIEW_SESSION_PREFIX + '%'}`;
+    await tx`DELETE FROM kb_search_queries WHERE tenant_id = ${t} AND searcher_id = ANY(${NEW_IDS}::uuid[])`;
+    // The public help center (step 12): our host only, then the flag off.
+    await tx`DELETE FROM tenant_domains WHERE tenant_id = ${t} AND host = ${PUBLIC_HOST}`;
+    // Its public articles: our category only (articles → sections → category).
+    const pubCat = tx`SELECT id FROM kb_categories WHERE tenant_id = ${t} AND slug = ${PUBLIC_CATEGORY.slug}`;
+    await tx`DELETE FROM kb_articles WHERE tenant_id = ${t} AND (section_id IN (SELECT id FROM kb_sections WHERE category_id IN (${pubCat}))
+               OR published_section_id IN (SELECT id FROM kb_sections WHERE category_id IN (${pubCat})))`;
+    await tx`DELETE FROM kb_sections WHERE tenant_id = ${t} AND category_id IN (${pubCat})`;
+    await tx`DELETE FROM kb_categories WHERE tenant_id = ${t} AND slug = ${PUBLIC_CATEGORY.slug}`;
+    await tx`UPDATE tenants SET knowledge_base_public_enabled = false WHERE id = ${t}`;
     // Repair orders / custody / assets (asset numbers are ours: CAP-…).
     const as = await tx`SELECT id FROM assets WHERE tenant_id = ${t} AND company_asset_number LIKE 'CAP-%'`;
     const assetIds = as.map(r => (r as {id: string}).id);
@@ -1118,8 +1231,97 @@ await sql.begin(async txn => {
   console.log(`📅 back-dated ${worked.length} tickets; SLA deadlines recomputed on ${rows.length}`);
 }
 
+// ── 8b. assets, custody and repairs: acknowledgements, then back-dating ─────
+// The API stamps everything "now". People acknowledge their own handovers
+// (as themselves, through the API) except the recent ones, then every asset,
+// custody and repair timestamp is moved onto a plausible past: assets bought
+// months ago, handed over a few days later; repair #1 opened when its ticket
+// went to the vendor, #3 a month ago. Own generator, so the ticket plan
+// above (which draws from `rnd`) is unchanged.
+const rndA = mulberry32(20261205);
+const betweenA = (lo: number, hi: number) => lo + Math.floor(rndA() * (hi - lo + 1));
+/** A business-hours instant `daysAgo` days back (São Paulo, UTC−3), Mon–Fri. */
+const pastWorkday = (daysAgo: number): number => {
+  const local = new Date(NOW - daysAgo * DAY - 3 * HOUR);
+  while (local.getUTCDay() === 0 || local.getUTCDay() === 6) local.setUTCDate(local.getUTCDate() - 1);
+  local.setUTCHours(betweenA(8, 16), betweenA(0, 59), betweenA(0, 59), 0);
+  return local.getTime() + 3 * HOUR;
+};
+/** Handovers left unacknowledged on purpose: recent, or the loaner just lent. */
+const PENDING_ACK = new Set(['celMariana', 'nbThiago']);
+{
+  const ackd: string[] = [];
+  for (const [i, a] of ASSETS.entries()) {
+    const assetId = assetIds.get(a.key) as string;
+    const bought = a.key === 'nbAntigo' ? pastWorkday(1180) : pastWorkday(70 + ((i * 37) % 360));
+    const handed = a.holder
+      ? PENDING_ACK.has(a.key)
+        ? pastWorkday(betweenA(1, 3))
+        : Math.min(bought + betweenA(1, 6) * DAY + betweenA(0, 5) * HOUR, pastWorkday(10))
+      : null;
+    await sql`UPDATE assets SET created_at = ${new Date(bought)}, updated_at = ${new Date(handed ?? bought)} WHERE id = ${assetId}`;
+    await sql`UPDATE asset_history SET created_at = ${new Date(bought)} WHERE asset_id = ${assetId} AND event_type = 'created'`;
+    if (handed === null) continue;
+    const asg = await sql`SELECT id FROM asset_assignments WHERE asset_id = ${assetId} AND is_loaner = false AND returned_at IS NULL`;
+    if (asg.length !== 1) throw new Error(`asset ${a.key}: expected one open assignment, found ${asg.length}`);
+    const assignmentId = (asg[0] as {id: string}).id;
+    if (a.holder && 'user' in a.holder && !PENDING_ACK.has(a.key)) {
+      await api(a.holder.user, 'POST', `/assets/assignments/${assignmentId}/acknowledge`);
+      const ackAt = new Date(handed + betweenA(20, 300) * MIN);
+      await sql`UPDATE asset_assignments SET acknowledged_at = ${ackAt} WHERE id = ${assignmentId}`;
+      await sql`UPDATE asset_history SET created_at = ${ackAt} WHERE asset_id = ${assetId} AND event_type = 'acknowledged'`;
+      ackd.push(a.key);
+    }
+    await sql`UPDATE asset_assignments SET assigned_at = ${new Date(handed)}, created_at = ${new Date(handed)} WHERE id = ${assignmentId}`;
+    await sql`UPDATE asset_history SET created_at = ${new Date(handed)} WHERE asset_id = ${assetId} AND event_type = 'assigned'`;
+  }
+  // Repairs. #1 went to the vendor when its ticket moved to "awaiting third
+  // party"; due back five working days later (= overdue now).
+  const statusAt = async (ticketId: string | undefined, status: string): Promise<number | null> => {
+    if (!ticketId) return null;
+    const r = await sql`SELECT created_at FROM ticket_history WHERE ticket_id = ${ticketId} AND field = 'status'
+                        AND new_value = ${status} ORDER BY created_at DESC LIMIT 1`;
+    return r.length ? new Date((r[0] as {created_at: Date}).created_at).getTime() : null;
+  };
+  const moveRepair = async (repairId: string, assetKey: string, at: Record<string, number | null>) => {
+    const assetId = assetIds.get(assetKey) as string;
+    await sql`UPDATE asset_repair_orders SET
+                created_at = ${new Date(at.opened as number)},
+                sent_at = ${at.sent ? new Date(at.sent) : null},
+                returned_at = ${at.returned ? new Date(at.returned) : null},
+                closed_at = ${at.closed ? new Date(at.closed) : null},
+                expected_return_at = COALESCE(${at.expected ? new Date(at.expected) : null}, expected_return_at),
+                updated_at = ${new Date((at.closed ?? at.returned ?? at.loaner ?? at.sent ?? at.opened) as number)}
+              WHERE id = ${repairId}`;
+    const events: Record<string, number | null> = {
+      repair_opened: at.opened, repair_sent: at.sent, loaner_attached: at.loaner, repair_returned: at.returned, repair_closed: at.closed,
+    };
+    for (const [ev, ts] of Object.entries(events)) {
+      if (ts) await sql`UPDATE asset_history SET created_at = ${new Date(ts)} WHERE asset_id = ${assetId} AND event_type = ${ev}`;
+    }
+    return assetId;
+  };
+  const sentAt = (await statusAt(nbTicket?.ticketId, 'awaiting_third_party')) ?? pastWorkday(7);
+  const r1At = {opened: sentAt - 25 * MIN, sent: sentAt - 10 * MIN, loaner: sentAt - 5 * MIN, expected: sentAt + 7 * DAY};
+  await moveRepair(r1.id, 'nbPatricia', r1At);
+  const spareId = assetIds.get('nbSpare') as string;
+  await sql`UPDATE asset_assignments SET assigned_at = ${new Date(r1At.loaner)}, created_at = ${new Date(r1At.loaner)}
+            WHERE asset_id = ${spareId} AND is_loaner = true`;
+  await sql`UPDATE asset_history SET created_at = ${new Date(r1At.loaner)} WHERE asset_id = ${spareId} AND event_type IN ('loaner_attached', 'assigned')`;
+  await sql`UPDATE assets SET updated_at = ${new Date(r1At.loaner)} WHERE id = ${spareId}`;
+  const etqOpened = etqTicket ? ((await statusAt(etqTicket.ticketId, 'in_progress')) ?? pastWorkday(1)) + 40 * MIN : pastWorkday(1);
+  await moveRepair(r2.id, 'etqDoca7', {opened: etqOpened});
+  const r3Opened = pastWorkday(33);
+  const r3Returned = pastWorkday(25);
+  await moveRepair(r3.id, 'col15', {
+    opened: r3Opened, sent: r3Opened + 3 * HOUR, returned: r3Returned, closed: r3Returned + 95 * MIN,
+  });
+  console.log(`🗓  back-dated ${ASSETS.length} assets and 3 repair orders; ${ackd.length} handovers acknowledged by their holders`);
+}
+
 // ── 9. owner SQL: approval links (the API writes none while e-mail is off) ──
 let firstLink = '';
+const links: Array<{ticketNumber: number; subject: string; link: string; requestedAt: string; expiresAt: string}> = [];
 for (const w of worked.filter(x => x.approvalAt)) {
   const token = randomBytes(48).toString('base64url');
   const cnt = await sql`SELECT count(*)::int AS n FROM ticket_history WHERE ticket_id = ${w.ticketId} AND field = 'status'`;
@@ -1131,8 +1333,15 @@ for (const w of worked.filter(x => x.approvalAt)) {
             ${createHash('sha256').update(token).digest('hex')}, ${(cnt[0] as {n: number}).n},
             ${person(w.agent).id}, ${requestedAt}, ${new Date(requestedAt.getTime() + 7 * DAY)})`;
   if (!firstLink) firstLink = `${WEB}/approval#t=${token}`;
+  const num = await sql`SELECT ticket_number FROM tickets WHERE id = ${w.ticketId}`;
+  links.push({
+    ticketNumber: (num[0] as {ticket_number: number}).ticket_number, subject: w.plan.tpl.subject,
+    link: `${WEB}/approval#t=${token}`, requestedAt: requestedAt.toISOString(),
+    expiresAt: new Date(requestedAt.getTime() + 7 * DAY).toISOString(),
+  });
 }
-console.log(`✅ ${worked.filter(x => x.approvalAt).length} pending approval links (approver ${APPROVER.email})`);
+await Bun.write(LINKS_FILE, JSON.stringify(links, null, 2) + '\n');
+console.log(`✅ ${worked.filter(x => x.approvalAt).length} pending approval links (approver ${APPROVER.email}) → ${LINKS_FILE}`);
 
 // ── 10. owner SQL: the outbound webhook (pointing nowhere) ──────────────────
 {
@@ -1148,6 +1357,101 @@ console.log(`✅ ${worked.filter(x => x.approvalAt).length} pending approval lin
 
 // ── 11. the clock: enable the time-based rule sweep ─────────────────────────
 await api('ana', 'PUT', '/admin/rules/scheduler', {enabled: true});
+
+// ── 12. the public help center, on the dev root domain ──────────────────────
+// Through the admin API, as an admin would switch it on. The host resolves
+// nowhere: only a browser told to map it to 127.0.0.1 (the capture) reaches it.
+await api('ana', 'PUT', '/admin/kb/public-config', {publicEnabled: true, subdomain: PUBLIC_SUBDOMAIN});
+{
+  const cat = await api<{category: {id: string}}>('ana', 'POST', '/admin/kb/categories', PUBLIC_CATEGORY);
+  const pubDoc = (blocks: PubBlock[]) => ({
+    type: 'doc',
+    content: blocks.map(b =>
+      'p' in b
+        ? {type: 'paragraph', content: [{type: 'text', text: b.p}]}
+        : {type: 'bulletList', content: b.ul.map(i => ({type: 'listItem', content: [{type: 'paragraph', content: [{type: 'text', text: i}]}]}))}
+    ),
+  });
+  let n = 0;
+  for (const sec of PUBLIC_SECTIONS) {
+    const r = await api<{section: {id: string}}>('ana', 'POST', '/admin/kb/sections', {
+      categoryId: cat.category.id, slug: sec.slug, title: sec.title, description: sec.description,
+    });
+    for (const a of sec.articles) {
+      for (const [locale, tx] of [['pt-BR', a.pt], ['en-US', a.en]] as const) {
+        const art = await api<{article: {id: string}}>('ana', 'POST', '/kb/articles', {
+          sectionId: r.section.id, title: tx.title, slug: tx.slug, excerpt: tx.excerpt, audience: 'tenant_users',
+          initialContentJson: pubDoc(tx.blocks), locale,
+        });
+        // "public" is offered only by the edit (create accepts internal/tenant only).
+        await api('ana', 'PATCH', `/kb/articles/${art.article.id}`, {audience: 'public'});
+        await api('ana', 'POST', `/kb/articles/${art.article.id}/publish`, {});
+        n++;
+      }
+    }
+  }
+  console.log(`🌐 public help center on http://${PUBLIC_HOST}:3000/ (local name, mapped by the capture); ${n} public articles`);
+}
+
+// ── 13. owner SQL: four weeks of KB reading and searching ───────────────────
+// Telemetry only, like the back-dating: the API records a view or a search
+// "now" and de-duplicates by session/minute, so four weeks of history cannot
+// be produced through it. Every view carries a `site-demo-` session id and
+// every search one of OUR people as searcher, which is how --remove finds them.
+{
+  const rndK = mulberry32(20261206);
+  const pickK = <T>(xs: readonly T[]): T => xs[Math.floor(rndK() * xs.length)] as T;
+  const arts = (await sql`SELECT id, slug, locale FROM kb_articles WHERE tenant_id = ${TENANT} AND status = 'published'`) as unknown as Array<{id: string; slug: string; locale: string}>;
+  // Relative popularity by slug; anything unlisted gets 1.
+  const WEIGHT: Record<string, number> = {
+    'conectar-a-vpn-no-windows': 14, 'como-redefinir-sua-senha': 12, 'trocar-de-celular-sem-perder-o-acesso': 7,
+    'configurar-o-aplicativo-autenticador': 6, 'codigos-de-recuperacao': 5, 'solicitar-acesso-a-uma-pasta-compartilhada': 5,
+    'vale-refeicao-perguntas-frequentes': 4, 'como-solicitar-ferias': 4, 'conectar-a-vpn-no-macos': 3, 'wi-fi-para-visitantes': 3,
+    'primeiro-dia-checklist': 3, 'politica-de-senhas': 2, 'connect-to-the-vpn-on-windows': 3, 'how-to-reset-your-password': 3,
+    'change-phones-without-losing-access': 2,
+  };
+  const bag = arts.flatMap(a => Array<string>(WEIGHT[a.slug] ?? 1).fill(a.id));
+  const readers = [...REQUESTERS, ...AGENTS];
+  const views: Array<{tenant_id: string; article_id: string; viewer_id: string; session_id: string; viewed_at: Date}> = [];
+  let s = 0;
+  for (let day = 1; day <= 28; day++) {
+    const sessions = 6 + Math.floor(rndK() * 10);
+    for (let k = 0; k < sessions; k++) {
+      const who = pickK(readers);
+      const at = pastWorkday(day);
+      const session = `${VIEW_SESSION_PREFIX}${String(++s).padStart(5, '0')}`;
+      const seen = new Set<string>();
+      for (let n = 1 + Math.floor(rndK() * 3); n > 0; n--) {
+        const articleId = pickK(bag);
+        if (seen.has(articleId)) continue;
+        seen.add(articleId);
+        views.push({tenant_id: TENANT, article_id: articleId, viewer_id: who.id, session_id: session, viewed_at: new Date(at + seen.size * 2 * MIN)});
+      }
+    }
+  }
+  await sql`INSERT INTO kb_article_views ${sql(views, 'tenant_id', 'article_id', 'viewer_id', 'session_id', 'viewed_at')}`;
+  // Searches: what people found, and what they did not (the gaps).
+  const FOUND: Array<[string, number, number]> = [
+    ['vpn', 4, 22], ['senha', 3, 18], ['autenticador', 2, 9], ['férias', 2, 8], ['vale-refeição', 1, 6], ['wi-fi', 2, 5], ['pasta compartilhada', 1, 4],
+  ];
+  const MISSED: Array<[string, number]> = [
+    ['certificado digital a1', 14], ['impressora fiscal', 11], ['coletor não liga', 9], ['devolução de nota fiscal', 7],
+    ['token do banco', 5], ['senha do wms', 5], ['rastreamento de carga', 3], ['vale-transporte', 2],
+  ];
+  const searches: Array<{tenant_id: string; query: string; normalized_query: string; result_count: number; searcher_id: string; searched_at: Date; source: string}> = [];
+  const push = (q: string, results: number) =>
+    searches.push({tenant_id: TENANT, query: q, normalized_query: q.toLowerCase(), result_count: results, searcher_id: pickK(readers).id, searched_at: new Date(pastWorkday(1 + Math.floor(rndK() * 27))), source: 'internal'});
+  for (const [q, results, times] of FOUND) for (let i = 0; i < times; i++) push(q, results);
+  for (const [q, times] of MISSED) for (let i = 0; i < times; i++) push(q, 0);
+  // The (query, source, minute) index is unique: a rare same-minute draw is skipped.
+  let inserted = 0;
+  for (const row of searches) {
+    const r = await sql`INSERT INTO kb_search_queries ${sql(row, 'tenant_id', 'query', 'normalized_query', 'result_count', 'searcher_id', 'searched_at', 'source')}
+                        ON CONFLICT DO NOTHING RETURNING id`;
+    inserted += r.length;
+  }
+  console.log(`📈 KB telemetry: ${views.length} article views in ${s} sessions, ${inserted} searches (${MISSED.length} queries with no result)`);
+}
 
 // ── done: e-mail check ──────────────────────────────────────────────────────
 const mail = await sql`SELECT count(*)::int AS n FROM email_activity_logs WHERE tenant_id = ${TENANT}`;

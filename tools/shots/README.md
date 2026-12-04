@@ -101,11 +101,12 @@ anything) unless the tenant's outbound e-mail is off with no `smtp_host` and
 (no invitation mail), the tenant's System Bot (the SQL-built tenant has none,
 and rule-written notes need an author), approval links (the API writes none
 while e-mail is off), the webhook (the API accepts only public https URLs) and
-cosmetic back-dating. `--reset`/`--remove` delete only rows it created (fixed
+cosmetic back-dating and four weeks of KB telemetry. `--reset`/`--remove` delete only rows it created (fixed
 user ids, `CAP-` asset numbers, its own names for catalog, tags, SLA
 calendars/policies, rules, vendors, webhook, and holidays matched by their
-exact name + date or by its own calendars) and put the tenant name, portal title, catalog flag,
-waiting states and rule scheduler back to what the KB seed leaves.
+exact name + date or by its own calendars, its public-help-center category, host and
+KB telemetry rows) and put the tenant name, portal title, catalog flag,
+waiting states, rule scheduler and public-help-center flag back to what the KB seed leaves.
 
 What it adds on top of step 3:
 
@@ -121,6 +122,10 @@ What it adds on top of step 3:
 | Assets | 30 in 8 categories; 20 held by a person, 9 by a group, 1 in stock |
 | Repairs | 3 vendors; order at the vendor and overdue with a loaner out, one requested (linked to its ticket), one closed (R$ 640,00) |
 | Webhook | one subscription to `https://integracao.demo.example/webhooks/capydesk` (reserved name, never resolves; delivery is off anyway) |
+| Assets, custody, repairs (dates) | back-dated: assets bought months ago, handed over days later and acknowledged by their holders through the API (two recent handovers and Patrícia's loaner left unconfirmed); repair #1 opened when its ticket went to the vendor, #3 a month ago |
+| Public help center | switched on through the admin API on subdomain `capivara` → host `capivara.kb.capydesk.local` (dev `KB_PUBLIC_ROOT_DOMAIN`); its own category "Clientes e transportadoras" with 3 sections and 12 public articles (pt-BR + en-US). The KB seed's articles are not touched |
+| KB telemetry | four weeks of article views (`site-demo-` session ids) and internal searches by our people, 8 queries with no result — for the KB reports |
+| Approval links | written to `backend/.site-demo-approval-links.json` (the DB keeps only hashes); the capture reads it |
 
 Checks after a run:
 
@@ -146,7 +151,32 @@ citations. Remove the key after the capture.
 
 ## 6. Capture
 
-Not written yet (Playwright, 1440×900 @2x, light theme, pt-BR and en — see the spec).
+Files: `tools/shots/shots.json` (one entry per image: name, session, route,
+named setup, optional clip, `og`, `requires`), `tools/shots/capture-site-shots.ts`
+(Playwright, follows the product's `e2e/capture-kb-manual-shots.ts`), and
+`tools/shots/to_webp.py`.
+
+```bash
+cp /mnt/d/git/capydesk-site/tools/shots/{shots.json,capture-site-shots.ts} ~/worktrees/capydesk-shots/e2e/
+cd ~/worktrees/capydesk-shots/e2e && bun install            # once: the worktree's Playwright
+bun run capture-site-shots.ts --out=/tmp/site-shots          # pt + en, every shot but kb/ia
+bun run capture-site-shots.ts --out=/tmp/site-shots --only=kb/ia   # once the OpenRouter key is in (section 5)
+cd /mnt/d/git/capydesk-site
+python3 -I tools/shots/to_webp.py /tmp/site-shots images/v2  # WebP q82 ≤2400 px, <module>/og.png, mobile/
+```
+
+- One browser per locale (`LANGUAGE`), 1440×900 @2x, light theme, São Paulo
+  time zone, "What's new" and the feature tours pre-marked as seen.
+- Read-only: every non-GET is aborted and listed at the end, except reads that
+  are POSTs (rule explain/match count, report query, the approval page's
+  `view`, which stamps the link's first view), `POST /admin/api-keys`
+  (answered locally with a FAKE key) and `POST /kb/answer` in `kb/ia` only.
+- `kb/ia` is flagged `"requires": "kbAi"`: skipped unless named in `--only`
+  (or `--with-requires=kbAi`).
+- The public help center: Chromium maps `capivara.kb.capydesk.local` to
+  127.0.0.1 and the capture routes root-relative URLs to the backend's
+  `/public/kb` prefix (what the production proxy does).
+- `--only=` takes names or module prefixes; `--locale=pt|en`.
 
 ## Teardown (when the site images are done)
 
