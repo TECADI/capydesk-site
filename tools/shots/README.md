@@ -95,14 +95,16 @@ bun run scripts/seed-site-demo.ts --remove   # remove what it built, and stop
 ```
 
 Same conventions as the product's `seed-kb-manual-demo.ts`: refuses unless the
-HTTP base and the database host are both local; refuses unless the tenant's
-outbound e-mail is off; HTTP API for domain data; owner SQL only for users
+HTTP base and the database host are both local; refuses (before touching
+anything) unless the tenant's outbound e-mail is off with no `smtp_host` and
+`platform_settings` has no `email_smtp` row; HTTP API for domain data; owner SQL only for users
 (no invitation mail), the tenant's System Bot (the SQL-built tenant has none,
 and rule-written notes need an author), approval links (the API writes none
 while e-mail is off), the webhook (the API accepts only public https URLs) and
 cosmetic back-dating. `--reset`/`--remove` delete only rows it created (fixed
-user ids, `CAP-` asset numbers, and its own names for catalog, tags, SLA,
-rules, vendors, webhook) and put the tenant name, portal title, catalog flag,
+user ids, `CAP-` asset numbers, its own names for catalog, tags, SLA
+calendars/policies, rules, vendors, webhook, and holidays matched by their
+exact name + date or by its own calendars) and put the tenant name, portal title, catalog flag,
 waiting states and rule scheduler back to what the KB seed leaves.
 
 What it adds on top of step 3:
@@ -130,8 +132,15 @@ docker exec capydesk-postgres psql -U capydesk -d capydesk -c "select count(*) f
 
 ## 5. KB AI (OpenRouter key) — TO DO in a later pass
 
-Placeholder. The user adds the key themselves (it is never written by an agent,
-never committed, never printed), then: restart the backend, enable `kbAi` on the
+Placeholder. The user adds the key themselves, typing this in the Claude Code
+prompt (the `!` runs it in their own shell; an agent never writes, commits or
+prints the key):
+
+```
+! echo 'OPENROUTER_API_KEY=…' >> ~/worktrees/capydesk-shots/backend/.env
+```
+
+Then: restart the backend (`--hot` does not reload `.env`), enable `kbAi` on the
 demo tenant's plan only, let the embedding backfill run, verify an answer with
 citations. Remove the key after the capture.
 

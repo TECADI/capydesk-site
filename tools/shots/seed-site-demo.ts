@@ -19,10 +19,12 @@
  * address is `@demo.example`.
  *
  * ⚠ LOCAL ONLY, same interlock as `seed-kb-manual-demo.ts`: refuses unless
- * BOTH the HTTP base and the database host are local. It never sends e-mail:
- * the demo tenant's `email_configs.outbound_active` is false (checked below,
- * the run refuses otherwise), and people are created in SQL (no invitation,
- * no welcome mail).
+ * BOTH the HTTP base and the database host are local. It never sends e-mail.
+ * Before building it REFUSES unless (a) the demo tenant's
+ * `email_configs.outbound_active` is false and its `smtp_host` is empty, and
+ * (b) `platform_settings` has no `email_smtp` row (no platform relay at all).
+ * People are created in SQL (no invitation, no welcome mail), and at the end
+ * the run prints the tenant's `email_activity_logs` count before and after.
  *
  * HTTP API for domain data, as an admin, agent or requester would. Owner SQL
  * only for what the API cannot do or what would send mail:
@@ -260,6 +262,29 @@ const RULE_NAMES = [
 const VENDOR_NAMES = ['ReparaTec Assistência Técnica', 'Etiqueta Certa Automação', 'MobiServ Coletores e Móveis'];
 const ASSET_CATEGORY_NAMES = ['Notebooks', 'Desktops', 'Monitores', 'Celulares', 'Coletores de dados', 'Impressoras de etiquetas', 'Impressoras', 'Rede e Wi-Fi'];
 
+// SLA holidays this script creates (tenant-wide unless `cds`). Declared here
+// because `removeOurs` identifies its own rows by exactly these name+date pairs.
+const HOLIDAYS: Array<{name: string; date: string; recurring: boolean; cds?: boolean}> = [
+  {name: 'Confraternização Universal', date: '2026-01-01', recurring: true},
+  {name: 'Carnaval', date: '2026-02-16', recurring: false},
+  {name: 'Carnaval', date: '2026-02-17', recurring: false},
+  {name: 'Sexta-feira Santa', date: '2026-04-03', recurring: false},
+  {name: 'Tiradentes', date: '2026-04-21', recurring: true},
+  {name: 'Dia do Trabalho', date: '2026-05-01', recurring: true},
+  {name: 'Corpus Christi', date: '2026-06-04', recurring: false},
+  {name: 'Independência do Brasil', date: '2026-09-07', recurring: true},
+  {name: 'Nossa Senhora Aparecida', date: '2026-10-12', recurring: true},
+  {name: 'Finados', date: '2026-11-02', recurring: true},
+  {name: 'Proclamação da República', date: '2026-11-15', recurring: true},
+  {name: 'Dia da Consciência Negra', date: '2026-11-20', recurring: true},
+  {name: 'Natal', date: '2026-12-25', recurring: true},
+  {name: 'Inventário anual — CDs fechados', date: '2026-12-30', recurring: false, cds: true},
+  {name: 'Carnaval', date: '2027-02-08', recurring: false},
+  {name: 'Carnaval', date: '2027-02-09', recurring: false},
+  {name: 'Sexta-feira Santa', date: '2027-03-26', recurring: false},
+  {name: 'Corpus Christi', date: '2027-05-27', recurring: false},
+];
+
 async function removeOurs(): Promise<void> {
   await sql.begin(async txn => {
     const tx = txn as unknown as postgres.Sql;
@@ -288,8 +313,15 @@ async function removeOurs(): Promise<void> {
     await tx`DELETE FROM sla_policies WHERE tenant_id = ${t} AND name = ANY(${POLICY_NAMES})`;
     await tx`UPDATE assignment_groups SET schedule_id = NULL WHERE tenant_id = ${t}
              AND schedule_id IN (SELECT id FROM sla_schedules WHERE tenant_id = ${t} AND name = ANY(${SCHEDULE_NAMES}))`;
-    await tx`DELETE FROM sla_holidays WHERE tenant_id = ${t} AND (schedule_id IS NULL OR schedule_id IN
-             (SELECT id FROM sla_schedules WHERE tenant_id = ${t} AND name = ANY(${SCHEDULE_NAMES})))`;
+    // Only OUR holidays: those of our calendars, plus the tenant-wide rows
+    // that match one of our exact (name, date) pairs. Another tenant-wide
+    // holiday (added by hand or by another seed) is left alone.
+    await tx`DELETE FROM sla_holidays WHERE tenant_id = ${t} AND schedule_id IN
+             (SELECT id FROM sla_schedules WHERE tenant_id = ${t} AND name = ANY(${SCHEDULE_NAMES}))`;
+    const tw = HOLIDAYS.filter(h => !h.cds);
+    await tx`DELETE FROM sla_holidays WHERE tenant_id = ${t} AND schedule_id IS NULL
+             AND (name, (date AT TIME ZONE 'UTC')::date) IN (
+               SELECT * FROM unnest(${tw.map(h => h.name)}::text[], ${tw.map(h => h.date)}::date[]))`;
     await tx`DELETE FROM sla_schedules WHERE tenant_id = ${t} AND name = ANY(${SCHEDULE_NAMES})`;
     // Catalog: categories → subcategories → topics → items cascade.
     await tx`DELETE FROM catalog_items WHERE tenant_id = ${t} AND topic_id IN (
@@ -320,6 +352,25 @@ if (tenantRow.length === 0) {
   await sql.end();
   process.exit(1);
 }
+// Checked BEFORE anything is removed or written, so a refusal changes nothing.
+// Outbound e-mail must be OFF for this tenant, the tenant must name no SMTP
+// host, and the platform must have no SMTP relay at all: a fresh dev database
+// has no `platform_settings.email_smtp` row (it is seeded only from the
+// SIGNUP_SMTP_* env vars, empty in `.env.example`), and the admin's SMTP test
+// buttons send through it whatever `outbound_active` says (product CLAUDE.md).
+const platformSmtp = await sql`SELECT count(*)::int AS n FROM platform_settings WHERE key = 'email_smtp'`;
+if ((platformSmtp[0] as {n: number}).n > 0) {
+  console.error('❌ refusing: platform_settings has an email_smtp row (a platform SMTP relay is configured).');
+  await sql.end();
+  process.exit(1);
+}
+const ec = await sql`SELECT outbound_active, smtp_host FROM email_configs WHERE tenant_id = ${TENANT}`;
+const ecRow = ec[0] as {outbound_active: boolean; smtp_host: string | null} | undefined;
+if (ec.length !== 1 || ecRow?.outbound_active !== false || (ecRow.smtp_host ?? '').trim() !== '') {
+  console.error('❌ refusing: the demo tenant must have email_configs.outbound_active = false and no smtp_host.');
+  await sql.end();
+  process.exit(1);
+}
 const ours = await sql`SELECT count(*)::int AS n FROM users WHERE tenant_id = ${TENANT} AND id = ANY(${NEW_IDS}::uuid[])`;
 if ((ours[0] as {n: number}).n > 0) {
   if (!RESET && !REMOVE) {
@@ -332,13 +383,6 @@ if ((ours[0] as {n: number}).n > 0) {
 if (REMOVE) {
   await sql.end();
   process.exit(0);
-}
-// Outbound e-mail must be OFF for this tenant, and no SMTP relay configured.
-const ec = await sql`SELECT outbound_active FROM email_configs WHERE tenant_id = ${TENANT}`;
-if (ec.length !== 1 || (ec[0] as {outbound_active: boolean}).outbound_active !== false) {
-  console.error('❌ refusing: the demo tenant must have email_configs.outbound_active = false.');
-  await sql.end();
-  process.exit(1);
 }
 const mailBefore = await sql`SELECT count(*)::int AS n FROM email_activity_logs WHERE tenant_id = ${TENANT}`;
 
@@ -483,26 +527,6 @@ const schedCds = await api<any>('ana', 'POST', '/admin/sla/schedules', {
   workingHours: hours('06:00', '22:00', 6),
 });
 const schedId = (r: any): string => r.schedule?.id ?? r.id;
-const HOLIDAYS: Array<{name: string; date: string; recurring: boolean; cds?: boolean}> = [
-  {name: 'Confraternização Universal', date: '2026-01-01', recurring: true},
-  {name: 'Carnaval', date: '2026-02-16', recurring: false},
-  {name: 'Carnaval', date: '2026-02-17', recurring: false},
-  {name: 'Sexta-feira Santa', date: '2026-04-03', recurring: false},
-  {name: 'Tiradentes', date: '2026-04-21', recurring: true},
-  {name: 'Dia do Trabalho', date: '2026-05-01', recurring: true},
-  {name: 'Corpus Christi', date: '2026-06-04', recurring: false},
-  {name: 'Independência do Brasil', date: '2026-09-07', recurring: true},
-  {name: 'Nossa Senhora Aparecida', date: '2026-10-12', recurring: true},
-  {name: 'Finados', date: '2026-11-02', recurring: true},
-  {name: 'Proclamação da República', date: '2026-11-15', recurring: true},
-  {name: 'Dia da Consciência Negra', date: '2026-11-20', recurring: true},
-  {name: 'Natal', date: '2026-12-25', recurring: true},
-  {name: 'Inventário anual — CDs fechados', date: '2026-12-30', recurring: false, cds: true},
-  {name: 'Carnaval', date: '2027-02-08', recurring: false},
-  {name: 'Carnaval', date: '2027-02-09', recurring: false},
-  {name: 'Sexta-feira Santa', date: '2027-03-26', recurring: false},
-  {name: 'Corpus Christi', date: '2027-05-27', recurring: false},
-];
 for (const h of HOLIDAYS) {
   await api('ana', 'POST', '/admin/sla/holidays', {
     name: h.name, date: h.date, isRecurringYearly: h.recurring, scheduleId: h.cds ? schedId(schedCds) : null,
