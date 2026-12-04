@@ -24,7 +24,7 @@
 - Images: `images/v2/<module>/<name>.<lang>.webp` with `lang` ∈ {`pt`,`en`}; OG images additionally as `.png`.
 - The OpenRouter key is typed by the user into the shots worktree's `backend/.env` themselves; never read, print, log or commit it. Remove it after capture.
 - Nothing is committed to the product repo. The shots worktree is throwaway.
-- Run the site's tests with `node --test tests/`.
+- Run the site's tests with `node --test tests/*.test.js`.
 
 ## Review Focus
 
@@ -100,7 +100,7 @@ test('chrome copy contains no forbidden words', ...)                       // /1
 
 - [ ] **Step 3: Implement the three files.** Chrome markup reuses the current nav/footer classes from `index.html` (lines ~262–295, ~735–765) so the look is unchanged. "Recursos" is a disclosure button (click/tap toggles, `aria-expanded`), not hover-only. Footer columns: Produto (six modules + Como começar), Empresa (Contato), Legal (Privacidade `/privacy.html`, Termos `/terms.html`, Segurança `/recursos/seguranca.html`). Include `<noscript>` nothing — JS is required, as today.
 
-- [ ] **Step 4: Run — expect PASS** (`node --test tests/`; the three existing suites still pass)
+- [ ] **Step 4: Run — expect PASS** (`node --test tests/*.test.js`; the three existing suites still pass)
 
 - [ ] **Step 5: Commit** — `git commit -m "Add shared tailwind config, i18n applier and site chrome"`
 
@@ -129,7 +129,7 @@ Start `sitemap.xml` with `/terms.html` and `/privacy.html` only. `robots.txt`: a
 
 - [ ] **Step 3: Migrate the three pages:** replace inline nav/footer with `<header id="site-nav"></header>` / `<footer id="site-footer"></footer>` + `<script src="/js/site-chrome.js">`; replace the inline Tailwind config with `<script src="/js/tailwind-config.js">`; remove trial day counts from signup copy and meta in both languages (keep everything else in the signup flow untouched — its form, ids, scripts and tests). Each page's existing `setLanguage` keeps working; chrome re-renders on `capydesk-lang-change`.
 
-- [ ] **Step 4: Run — expect PASS** (`node --test tests/`), then open `/signup/`, `/terms.html` locally (`python3 -m http.server 8080` from repo root) in both languages and submit the signup form against `?mock=success` to confirm the flow still works.
+- [ ] **Step 4: Run — expect PASS** (`node --test tests/*.test.js`), then open `/signup/`, `/terms.html` locally (`python3 -m http.server 8080` from repo root) in both languages and submit the signup form against `?mock=success` to confirm the flow still works.
 
 - [ ] **Step 5: Commit** — `git commit -m "Add site audit, sitemap; move signup and legal pages to shared chrome"`
 
@@ -213,7 +213,7 @@ images/v2/<module>/og.png                     one 1200×630 per module, pt
 
 - [ ] **Step 1: Add `/` to `sitemap.xml`; run `node --test tests/site-audit.test.js` — expect FAIL** (current index has `href="#"`, forbidden claims, no `js/i18n/home.js`).
 - [ ] **Step 2: Rewrite `index.html`** per the spec's Home section: hero (headline about service desk + assets + knowledge base in one platform; CTAs Teste grátis and Agendar demo → `#contato`; `home/dashboard` screenshot with mascot `images/capydesk_balao.png`), six highlight cards (copy direction in spec; each links to its module page), "Feito para o Brasil" band, mobile band (`images/v2/mobile/*`), "Como começar" (`id="comecar"`, three blocks exactly as the spec), CTA + contact form (`id="contato"`; keep field ids, `handleContactForm`, Formspree endpoint `https://formspree.io/f/mnjgyzpd`, toast). Anchored sections get `scroll-margin-top` ≥ the sticky nav height. Delete stats, logos strip, testimonials, pricing toggle, trial modal remnants and their JS. Unique title/meta description/OG (`images/v2/home/og.png`) via `data-i18n-content`.
-- [ ] **Step 3: Run `node --test tests/` — expect PASS.**
+- [ ] **Step 3: Run `node --test tests/*.test.js` — expect PASS.**
 - [ ] **Step 4: Browser check** at 375 and 1440 px, pt and en: nav, cards, anchors, form submit (Formspree success toast — use a real test submission only if the user agrees; otherwise verify the request payload in devtools and block it).
 - [ ] **Step 5: Commit** — `git commit -m "Rewrite home: honest highlights, Como começar, no filler"`
 
@@ -231,7 +231,7 @@ images/v2/<module>/og.png                     one 1200×630 per module, pt
 
 - [ ] **Step 1: Add the URL to `sitemap.xml`; run the audit — expect FAIL** (file missing).
 - [ ] **Step 2: Build the page** from the spec's "Chamados e SLA" facts. Feature blocks: estados de espera (`espera`), aprovação por link (`aprovacao`), SLA por grupo/categoria com horário e feriados (`sla`), busca global (`busca`). Hero image `chamados/lista`. "Também inclui": vínculos/subtarefas/mesclagem, presença ao vivo, ações em massa, fechamento/reabertura/atribuição automáticos, catálogo com 13 tipos de campo, CSAT, dossiê do chamado, 26 relatórios, relatórios agendados, painéis de TV. Waiting states and approval marked "ativável por empresa". Mobile block with `mobile/lista-tickets`.
-- [ ] **Step 3: `node --test tests/` — expect PASS**; browser check 375/1440, pt/en.
+- [ ] **Step 3: `node --test tests/*.test.js` — expect PASS**; browser check 375/1440, pt/en.
 - [ ] **Step 4: Commit** — `git commit -m "Add Chamados e SLA module page"`
 
 ### Task 7: Base de conhecimento page
@@ -252,7 +252,7 @@ Two pages, same shape, one commit each.
 - `recursos/integracoes.html`: hero `integracoes/chaves`. Blocks: API pública (21 rotas, 11 escopos, contas de integração que não ocupam licença de agente, limites por chave), webhooks assinados com novas tentativas (até 12 em 24 h) (`webhooks`), Power BI e Query API com leitura incremental (text + Power BI wording only, no Microsoft logo), Jira. Commit `"Add Integrações module page"`.
 - `recursos/seguranca.html`: hero `seguranca/sso`. Blocks: isolamento dos dados de cada empresa no próprio banco, SSO e SCIM com Microsoft Entra ID, LGPD (anonimização 30 dias após pedido de exclusão), acesso de suporte auditado com motivo obrigatório + 2FA para administradores da plataforma + trilha de auditoria (`acesso` image). "Também inclui": verificação do tipo real do arquivo, CSP/HSTS, segredos criptografados, backups criptografados, SMTP próprio. No certification claims. Commit `"Add Segurança module page"`.
 
-Each: add URL to `sitemap.xml`, audit FAIL → build → `node --test tests/` PASS → browser check → commit.
+Each: add URL to `sitemap.xml`, audit FAIL → build → `node --test tests/*.test.js` PASS → browser check → commit.
 
 ---
 
@@ -263,7 +263,7 @@ Each: add URL to `sitemap.xml`, audit FAIL → build → `node --test tests/` PA
 - Modify: `DESIGN.md` only if a new pattern was introduced (one paragraph on the module page skeleton)
 
 - [ ] **Step 1:** `grep -rn "screenshot_0\|web_0" --include=*.html --include=*.js .` → no hits; delete the files.
-- [ ] **Step 2:** `node --test tests/` → all PASS.
+- [ ] **Step 2:** `node --test tests/*.test.js` → all PASS.
 - [ ] **Step 3: Browser pass** — every page in `sitemap.xml` + `/signup/`, at 375 and 1440 px, in pt and en: set `capydesk-lang` to `en`, open a module page directly (Review Focus 1); open the Recursos menu by tap at 375 px (2); click "Falar com a gente" from a module page and confirm `#contato` heading is visible below the nav (3); temporarily rename one `.en.webp` and confirm the pt image shows (4), then restore; click every CTA (5).
 - [ ] **Step 4: Claim read-through** — read every page's pt copy against the spec's module facts; any sentence not traceable to a changelog version is rewritten or removed.
 - [ ] **Step 5: Commit** — `git commit -m "Remove pre-v3 screenshots; final site v2 checks"`
