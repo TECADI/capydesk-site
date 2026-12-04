@@ -42,19 +42,20 @@ const FORBIDDEN = [
   ['TodoOffice', /todo\s?office/i],
 ];
 
-// Page-specific exemptions. Legal text is not rewritten by the site refresh; these
-// phrases describe the trial/termination terms in a contract, not a marketing claim.
-// terms.html: states the trial length (section on trial) and DISCLAIMS a formal uptime
-// guarantee ("sem garantia formal de uptime"); both are contract wording, not claims.
-const EXEMPT = {
-  'terms.html': ['trial day count', 'uptime guarantee'],
-};
-
+// terms.html is contract wording. Only these exact phrases are scrubbed before the
+// forbidden-claims check (trial length in the trial clause; disclaimers of a formal
+// uptime guarantee). Any other trial count or uptime claim on the page still fails.
 // signup: "Empresa" is the company-name field label (and its i18n value), not a plan name.
 // Only that exact label text is removed before the plan-name check; other uses still fail.
 const SCRUB = {
-  'signup/index.html': [/(data-i18n="signup_company">)Empresa(<)/g, /(signup_company:\s*)'Empresa'/g],
+  'terms.html': [/teste gratuito de 14 dias/g, /14-day free trial/g, /garantia formal de uptime/g, /formal uptime guarantee/g],
+  'signup/index.html': [/(?<=data-i18n="signup_company">)Empresa(?=<)/g, /(?<=signup_company:\s*')Empresa(?=')/g],
 };
+
+function forbiddenHits(page, text) {
+  for (const re of SCRUB[page] || []) text = text.replace(re, '[SCRUBBED]');
+  return FORBIDDEN.filter(([, re]) => re.test(text)).map(([l]) => l);
+}
 
 function stripFragmentQuery(u) { return u.split('#')[0].split('?')[0]; }
 
@@ -89,6 +90,14 @@ function i18nKeysInHtml(html) {
   return keys;
 }
 
+test('terms.html scrubs stay narrow: extra trial counts and uptime claims still flagged', () => {
+  const real = read('terms.html');
+  assert.deepEqual(forbiddenHits('terms.html', real), []);
+  assert.ok(forbiddenHits('terms.html', real + '<p>Oferecemos 30 dias de teste.</p>').includes('trial day count'));
+  assert.ok(forbiddenHits('terms.html', real + '<p>Garantimos 99,9% uptime.</p>').includes('uptime guarantee'));
+  assert.ok(forbiddenHits('terms.html', '<p>Teste de 30 days free</p>').includes('trial day count'));
+});
+
 test('sitemap lists terms and privacy', () => {
   assert.ok(PAGES.includes('terms.html'));
   assert.ok(PAGES.includes('privacy.html'));
@@ -112,10 +121,7 @@ for (const page of PAGES) {
   test(`${page}: forbidden claims absent`, () => {
     let text = read(page);
     for (const f of i18nFiles(text)) text += '\n' + read(f);
-    for (const re of SCRUB[page] || []) text = text.replace(re, (m, a, b) => a + 'COMPANY' + (b || ''));
-    const skip = EXEMPT[page] || [];
-    const hits = FORBIDDEN.filter(([label, re]) => !skip.includes(label) && re.test(text)).map(([l]) => l);
-    assert.deepEqual(hits, []);
+    assert.deepEqual(forbiddenHits(page, text), []);
   });
 
   test(`${page}: i18n keys complete`, () => {
