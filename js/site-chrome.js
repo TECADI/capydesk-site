@@ -140,45 +140,50 @@ ${link('/recursos/seguranca.html', s.footer_security)}
 </footer>`;
   }
 
+  // Delegated handlers, bound once; elements are looked up at event time so
+  // re-rendering the nav (language switch) never needs re-wiring.
+  function wireChrome(doc, setLang) {
+    const setOpen = (btnId, panelId, open) => {
+      const btn = doc.getElementById(btnId);
+      const panel = doc.getElementById(panelId);
+      if (!btn || !panel) return;
+      const next = typeof open === 'boolean' ? open : btn.getAttribute('aria-expanded') !== 'true';
+      btn.setAttribute('aria-expanded', String(next));
+      panel.classList.toggle('hidden', !next);
+    };
+    const closeAll = () => {
+      setOpen('resources-btn', 'resources-menu', false);
+      setOpen('hamburger-btn', 'mobile-menu', false);
+    };
+    doc.addEventListener('click', (e) => {
+      const hit = (sel) => (e.target && e.target.closest ? e.target.closest(sel) : null);
+      const lang = hit('#site-nav [data-lang]');
+      if (lang) { setLang(lang.getAttribute('data-lang')); return; }
+      if (hit('#resources-btn')) { setOpen('resources-btn', 'resources-menu'); return; }
+      if (hit('#hamburger-btn')) { setOpen('hamburger-btn', 'mobile-menu'); return; }
+      if (hit('#resources-menu a') || !hit('#resources-menu')) setOpen('resources-btn', 'resources-menu', false);
+      if (hit('#mobile-menu a')) setOpen('hamburger-btn', 'mobile-menu', false);
+    });
+    doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { MODULES, STRINGS, renderNav, renderFooter };
+    module.exports = { MODULES, STRINGS, renderNav, renderFooter, wireChrome };
   } else if (typeof window !== 'undefined') {
     root.MODULES = MODULES;
     root.renderNav = renderNav;
     root.renderFooter = renderFooter;
-
-    function wire() {
-      const toggle = (btn, panel, open) => {
-        const next = typeof open === 'boolean' ? open : btn.getAttribute('aria-expanded') !== 'true';
-        btn.setAttribute('aria-expanded', String(next));
-        panel.classList.toggle('hidden', !next);
-      };
-      const rbtn = document.getElementById('resources-btn');
-      const rmenu = document.getElementById('resources-menu');
-      const hbtn = document.getElementById('hamburger-btn');
-      const mmenu = document.getElementById('mobile-menu');
-      rbtn.addEventListener('click', () => toggle(rbtn, rmenu));
-      hbtn.addEventListener('click', () => toggle(hbtn, mmenu));
-      document.addEventListener('click', (e) => {
-        if (!rbtn.contains(e.target) && !rmenu.contains(e.target)) toggle(rbtn, rmenu, false);
-      });
-      document.addEventListener('keydown', (e) => {
-        if (e.key === 'Escape') { toggle(rbtn, rmenu, false); toggle(hbtn, mmenu, false); }
-      });
-      document.querySelectorAll('#site-nav [data-lang]').forEach((b) => {
-        b.addEventListener('click', () => root.setLang(b.getAttribute('data-lang')));
-      });
-    }
 
     root.mountChrome = function () {
       const nav = document.getElementById('site-nav');
       const foot = document.getElementById('site-footer');
       const render = () => {
         const lang = root.getLang();
-        if (nav) { nav.innerHTML = renderNav(lang, location.pathname); wire(); }
+        if (nav) nav.innerHTML = renderNav(lang, location.pathname);
         if (foot) foot.innerHTML = renderFooter(lang);
       };
       render();
+      wireChrome(document, root.setLang);
       window.addEventListener('capydesk-lang-change', render);
     };
   }

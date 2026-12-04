@@ -56,3 +56,31 @@ test('chrome copy contains no forbidden words', () => {
     assert.equal(re.test(all), false, lang);
   }
 });
+
+test('wireChrome closes menus when a link inside is clicked, and toggles on buttons', () => {
+  const { wireChrome } = require('../js/site-chrome.js');
+  const mk = (id) => {
+    const attrs = { 'aria-expanded': 'true' };
+    return { id, attrs, classes: new Set(),
+      getAttribute: (n) => attrs[n], setAttribute: (n, v) => { attrs[n] = v; },
+      classList: { toggle(c, on) { on ? this.s.add(c) : this.s.delete(c); }, s: null } };
+  };
+  const els = { 'resources-btn': mk('b1'), 'resources-menu': mk('m1'), 'hamburger-btn': mk('b2'), 'mobile-menu': mk('m2') };
+  for (const e of Object.values(els)) e.classList.s = e.classes;
+  const handlers = {};
+  const doc = { getElementById: (id) => els[id], addEventListener: (t, f) => { handlers[t] = f; } };
+  wireChrome(doc, () => {});
+  const click = (matches) => handlers.click({ target: { closest: (sel) => (matches.includes(sel) ? {} : null) } });
+
+  click(['#resources-menu a', '#resources-menu']);
+  assert.equal(els['resources-btn'].attrs['aria-expanded'], 'false');
+  assert.ok(els['resources-menu'].classes.has('hidden'));
+  click(['#mobile-menu a']);
+  assert.equal(els['hamburger-btn'].attrs['aria-expanded'], 'false');
+  assert.ok(els['mobile-menu'].classes.has('hidden'));
+  click(['#hamburger-btn']);
+  assert.equal(els['hamburger-btn'].attrs['aria-expanded'], 'true');
+  click([]); // outside click closes the dropdown
+  handlers.keydown({ key: 'Escape' });
+  assert.equal(els['hamburger-btn'].attrs['aria-expanded'], 'false');
+});
