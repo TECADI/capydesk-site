@@ -29,7 +29,7 @@
       footer_privacy: 'Privacidade',
       footer_terms: 'Termos de Uso',
       footer_security: 'Segurança',
-      footer_copyright: '&copy; 2026 CapyDesk Inc.',
+      footer_copyright: '&copy; 2026 CapyDesk',
     },
     en: {
       nav_resources: 'Features',
@@ -51,7 +51,7 @@
       footer_privacy: 'Privacy',
       footer_terms: 'Terms of Use',
       footer_security: 'Security',
-      footer_copyright: '&copy; 2026 CapyDesk Inc.',
+      footer_copyright: '&copy; 2026 CapyDesk',
     },
   };
 
@@ -64,14 +64,14 @@
     const s = STRINGS[lang] || STRINGS.pt;
     const current = (m) => (path === modHref(m) ? ' aria-current="page"' : '');
     const desktopMods = MODULES.map((m) =>
-      `<a role="menuitem" href="${modHref(m)}"${current(m)} class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1A1C1E] hover:bg-surface-container-high hover:text-[#13696A] transition-colors"><span class="material-symbols-outlined text-secondary" aria-hidden="true">${m.icon}</span>${s[m.key]}</a>`
+      `<a href="${modHref(m)}"${current(m)} class="flex items-center gap-3 px-4 py-2.5 rounded-lg text-sm font-semibold text-[#1A1C1E] hover:bg-surface-container-high hover:text-[#13696A] transition-colors"><span class="material-symbols-outlined text-secondary" aria-hidden="true">${m.icon}</span>${s[m.key]}</a>`
     ).join('');
     const mobileMods = MODULES.map((m) =>
       `<a href="${modHref(m)}"${current(m)} class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 pl-3 text-[#1A1C1E] hover:text-[#13696A] transition-colors">${s[m.key]}</a>`
     ).join('');
     const langBtn = (code, label) => {
       const on = code === lang;
-      return `<button type="button" data-lang="${code}" aria-pressed="${on}" class="px-2 py-1 text-[10px] font-bold rounded transition-colors ${on ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high'}">${label}</button>`;
+      return `<button type="button" data-set-lang="${code}" aria-pressed="${on}" class="px-2 py-1 text-[10px] font-bold rounded transition-colors ${on ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high'}">${label}</button>`;
     };
     return `<nav class="bg-[#FAF9FD]/80 dark:bg-[#1A1C1E]/80 backdrop-blur-xl fixed top-0 w-full z-50">
 <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
@@ -79,8 +79,8 @@
 <a class="flex items-center gap-2" href="/index.html"><img alt="CapyDesk Logo" class="h-10 w-auto" src="/images/logo.png"/></a>
 <div class="hidden md:flex items-center gap-6 border-l border-outline-variant/30 pl-6">
 <div class="relative">
-<button type="button" id="resources-btn" aria-expanded="false" aria-haspopup="true" aria-controls="resources-menu" class="nav-link flex items-center gap-1 ${NAV_LINK}">${s.nav_resources}<span class="material-symbols-outlined text-base" aria-hidden="true">expand_more</span></button>
-<div id="resources-menu" role="menu" class="hidden absolute left-0 top-full mt-3 w-72 bg-surface-container-lowest rounded-xl shadow-xl border border-outline-variant/30 p-2">${desktopMods}</div>
+<button type="button" id="resources-btn" aria-expanded="false" aria-controls="resources-menu" class="nav-link flex items-center gap-1 ${NAV_LINK}">${s.nav_resources}<span class="material-symbols-outlined text-base" aria-hidden="true">expand_more</span></button>
+<div id="resources-menu" class="hidden absolute left-0 top-full mt-3 w-72 bg-surface-container-lowest rounded-xl shadow-xl border border-outline-variant/30 p-2">${desktopMods}</div>
 </div>
 <a class="nav-link relative ${NAV_LINK}" href="/index.html#comecar">${s.nav_start}</a>
 <a class="nav-link relative ${NAV_LINK}" href="/index.html#contato">${s.nav_contact}</a>
@@ -112,7 +112,8 @@ ${mobileMods}
     const s = STRINGS[lang] || STRINGS.pt;
     const link = (href, text) => `<a class="${FOOT_LINK}" href="${href}">${text}</a>`;
     const mods = MODULES.map((m) => link(modHref(m), s[m.key])).join('\n');
-    return `<footer class="bg-[#EFEDF1] dark:bg-[#1A1C1E] w-full border-t-0 rounded-t-[2rem] mt-20 relative z-10">
+    // The page already provides the <footer id="site-footer"> landmark; render a div inside it.
+    return `<div class="bg-[#EFEDF1] dark:bg-[#1A1C1E] w-full border-t-0 rounded-t-[2rem] mt-20 relative z-10">
 <div class="grid grid-cols-2 md:grid-cols-4 gap-12 px-12 py-16 max-w-7xl mx-auto">
 <div class="col-span-2 md:col-span-1">
 <img alt="CapyDesk Logo" class="h-20 w-auto mb-4" src="/images/logo_footer.png"/>
@@ -137,7 +138,7 @@ ${link('/recursos/seguranca.html', s.footer_security)}
 <div class="border-t border-outline-variant/30 py-8 px-12 max-w-7xl mx-auto">
 <p class="font-['Inter'] text-xs leading-relaxed text-[#1A1C1E]/50 dark:text-[#C4C6CF]/50 text-center">${s.footer_copyright}</p>
 </div>
-</footer>`;
+</div>`;
   }
 
   // Delegated handlers, bound once; elements are looked up at event time so
@@ -157,14 +158,21 @@ ${link('/recursos/seguranca.html', s.footer_security)}
     };
     doc.addEventListener('click', (e) => {
       const hit = (sel) => (e.target && e.target.closest ? e.target.closest(sel) : null);
-      const lang = hit('#site-nav [data-lang]');
-      if (lang) { setLang(lang.getAttribute('data-lang')); return; }
+      const lang = hit('#site-nav [data-set-lang]');
+      if (lang) { setLang(lang.getAttribute('data-set-lang')); return; }
       if (hit('#resources-btn')) { setOpen('resources-btn', 'resources-menu'); return; }
       if (hit('#hamburger-btn')) { setOpen('hamburger-btn', 'mobile-menu'); return; }
       if (hit('#resources-menu a') || !hit('#resources-menu')) setOpen('resources-btn', 'resources-menu', false);
       if (hit('#mobile-menu a')) setOpen('hamburger-btn', 'mobile-menu', false);
     });
-    doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
+    doc.addEventListener('keydown', (e) => {
+      if (e.key !== 'Escape') return;
+      const btn = doc.getElementById('resources-btn');
+      const wasOpen = btn && btn.getAttribute('aria-expanded') === 'true';
+      closeAll();
+      // Return focus to the disclosure toggle so keyboard users are not stranded in a hidden panel.
+      if (wasOpen && btn.focus) btn.focus();
+    });
   }
 
   // A deep link (/index.html#contato) can land before late layout shifts settle

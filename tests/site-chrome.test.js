@@ -102,3 +102,61 @@ test('alignToHash re-scrolls a fragment target left under the fixed nav', () => 
   assert.equal(alignToHash(doc(target(37)), win, '#nope'), false, 'unknown id');
   assert.equal(calls.length, 1);
 });
+
+test('renderFooter renders a div (the page supplies the <footer> landmark) with a plain copyright', () => {
+  for (const lang of ['pt', 'en']) {
+    const html = renderFooter(lang);
+    assert.equal(/<\/?footer\b/i.test(html), false, `${lang}: nested <footer>`);
+    assert.match(html, /^<div\b/);
+    assert.ok(html.includes('&copy; 2026 CapyDesk<'), lang);
+    assert.equal(/CapyDesk\s+Inc/i.test(html), false, lang);
+  }
+});
+
+test('language buttons use data-set-lang, never data-lang (legal pages toggle [data-lang])', () => {
+  for (const lang of ['pt', 'en']) {
+    const html = renderNav(lang, '/terms.html') + renderFooter(lang);
+    assert.equal(/\bdata-lang=/.test(html), false, lang);
+    assert.match(html, /<button[^>]*data-set-lang="pt"/);
+    assert.match(html, /<button[^>]*data-set-lang="en"/);
+  }
+});
+
+test('wireChrome switches language from a data-set-lang button', () => {
+  const { wireChrome } = require('../js/site-chrome.js');
+  const handlers = {};
+  const doc = { getElementById: () => null, addEventListener: (t, f) => { handlers[t] = f; } };
+  const got = [];
+  wireChrome(doc, (l) => got.push(l));
+  const btn = { getAttribute: (n) => (n === 'data-set-lang' ? 'en' : null) };
+  handlers.click({ target: { closest: (sel) => (sel === '#site-nav [data-set-lang]' ? btn : null) } });
+  handlers.click({ target: { closest: (sel) => (sel === '#site-nav [data-lang]' ? btn : null) } });
+  assert.deepEqual(got, ['en']);
+});
+
+test('Recursos is a plain disclosure: no menu roles, aria-expanded + aria-controls only', () => {
+  const html = renderNav('pt', '/index.html');
+  assert.equal(/role="menu(item)?"|aria-haspopup/.test(html), false);
+  assert.match(html, /<button[^>]*id="resources-btn"[^>]*aria-expanded="false"[^>]*aria-controls="resources-menu"/);
+});
+
+test('Escape closes the Recursos disclosure and returns focus to its toggle', () => {
+  const { wireChrome } = require('../js/site-chrome.js');
+  let focused = 0;
+  const mk = (expanded) => {
+    const attrs = { 'aria-expanded': expanded };
+    const s = new Set();
+    return { attrs, classes: s, focus: () => { focused++; },
+      getAttribute: (n) => attrs[n], setAttribute: (n, v) => { attrs[n] = v; },
+      classList: { toggle: (c, on) => (on ? s.add(c) : s.delete(c)) } };
+  };
+  const els = { 'resources-btn': mk('true'), 'resources-menu': mk(), 'hamburger-btn': mk('false'), 'mobile-menu': mk() };
+  const handlers = {};
+  wireChrome({ getElementById: (id) => els[id], addEventListener: (t, f) => { handlers[t] = f; } }, () => {});
+  handlers.keydown({ key: 'Escape' });
+  assert.equal(els['resources-btn'].attrs['aria-expanded'], 'false');
+  assert.ok(els['resources-menu'].classes.has('hidden'));
+  assert.equal(focused, 1);
+  handlers.keydown({ key: 'Escape' }); // already closed: focus is not stolen
+  assert.equal(focused, 1);
+});
