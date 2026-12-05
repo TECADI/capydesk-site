@@ -1,0 +1,165 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Chamados e SLA — CapyDesk</title>
+  <meta name="description" data-i18n-content="meta_description" content="Chamados com SLA por grupo e categoria, horário e feriados por equipe, estados de espera, aprovação por link e busca global. Conheça o módulo Chamados e SLA do CapyDesk."/>
+  <link rel="canonical" href="https://www.capydesk.com.br/recursos/chamados-e-sla.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="CapyDesk"/>
+  <meta property="og:title" data-i18n-content="og_title" content="Chamados e SLA — CapyDesk"/>
+  <meta property="og:description" data-i18n-content="og_description" content="SLA por grupo e categoria, estados de espera, aprovação por link e busca global em um só lugar."/>
+  <meta property="og:image" content="https://www.capydesk.com.br/images/v2/chamados/og.png"/>
+  <meta property="og:url" content="https://www.capydesk.com.br/recursos/chamados-e-sla.html"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
+  <link rel="apple-touch-icon" href="/images/icon-192.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    /* Sticky nav is ~72px tall; anchored sections clear it. */
+    section[id] { scroll-margin-top: 6rem; }
+    .shot { box-shadow: 0 8px 32px rgba(26, 28, 30, 0.08); }
+  </style>
+  <script src="/js/lang.js"></script>
+  <script src="/js/site-chrome.js"></script>
+  <script src="/js/page-i18n.js"></script>
+  <script src="/js/i18n/chamados-e-sla.js"></script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+
+  <header id="site-nav"></header>
+
+  <main class="flex-1">
+
+    <!-- #topo: eyebrow, H1, problem paragraph, CTA -->
+    <section id="topo" class="px-6 pt-36 pb-12">
+      <div class="max-w-3xl mx-auto">
+        <p class="font-headline text-xs font-bold uppercase tracking-widest text-secondary mb-4" data-i18n="topo_eyebrow">Chamados e SLA</p>
+        <h1 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight text-primary leading-tight mb-6" data-i18n="topo_h1">Cada chamado com dono, prazo e histórico.</h1>
+        <p class="text-lg text-on-surface-variant leading-relaxed mb-8" data-i18n="topo_p">Pedidos de TI se espalham por conversas e planilhas, e o prazo de resposta vira discussão. No CapyDesk, cada pedido vira um chamado numa fila só, com SLA por grupo e categoria, horário de atendimento e feriados de cada equipe.</p>
+        <a href="/signup/" class="inline-block bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3.5 rounded-lg font-headline text-sm font-semibold shadow-sm active:scale-95 transition-all" data-i18n="topo_cta">Teste grátis</a>
+      </div>
+    </section>
+
+    <!-- #tela: hero screenshot -->
+    <section id="tela" class="px-6 pb-20">
+      <div class="max-w-6xl mx-auto">
+        <img src="/images/v2/chamados/lista.pt.webp" data-i18n-src="tela_img" data-i18n-alt="tela_alt" alt="Lista de chamados do CapyDesk com status, prioridade e prazo de SLA" width="2400" height="1500" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+      </div>
+    </section>
+
+    <!-- #recursos: alternating feature blocks. Copy one <article> per feature; flip md:flex-row-reverse on even ones. -->
+    <section id="recursos" class="bg-surface-container-low px-6 py-20">
+      <div class="max-w-6xl mx-auto flex flex-col gap-24">
+
+        <article class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <span class="inline-block bg-tertiary-fixed text-on-tertiary-fixed text-xs font-semibold px-3 py-1 rounded-full mb-4" data-i18n="rec_badge">Ativável por empresa</span>
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec1_title">Estados de espera que pausam o SLA</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec1_what">Marque o chamado como Aguardando solicitante, Aguardando terceiros ou Em aprovação, e o relógio do SLA pausa. Quando o solicitante responde, o chamado volta sozinho para o atendimento.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec1_why">Sua equipe não estoura prazo por algo que depende de outra pessoa.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/chamados/espera.pt.webp" data-i18n-src="rec1_img" data-i18n-alt="rec1_alt" alt="Chamado em estado de espera, com o SLA pausado" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="flex flex-col md:flex-row-reverse items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <span class="inline-block bg-tertiary-fixed text-on-tertiary-fixed text-xs font-semibold px-3 py-1 rounded-full mb-4" data-i18n="rec_badge">Ativável por empresa</span>
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec2_title">Aprovação por link, sem login</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec2_what">O aprovador recebe por e-mail um link de uso único, válido por 7 dias, e responde sem precisar entrar no sistema.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec2_why">Aprove direto do e-mail, sem login.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/chamados/aprovacao.pt.webp" data-i18n-src="rec2_img" data-i18n-alt="rec2_alt" alt="Tela de aprovação de um chamado aberta a partir do link enviado por e-mail" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec3_title">SLA por grupo, categoria e subcategoria</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec3_what">Crie políticas de SLA por grupo, categoria e subcategoria. Cada grupo tem o próprio horário de atendimento, com mais de um bloco no mesmo dia, e um calendário de feriados que você importa por CSV.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec3_why">O prazo acompanha o expediente real de cada equipe, não um relógio genérico.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/chamados/sla.pt.webp" data-i18n-src="rec3_img" data-i18n-alt="rec3_alt" alt="Configuração de políticas de SLA com horário de atendimento e feriados" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="flex flex-col md:flex-row-reverse items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec4_title">Busca global com Ctrl K</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec4_what">Pesquise chamados, artigos da base de conhecimento, itens do catálogo de serviços e ativos em uma única busca, aberta com o atalho Ctrl K.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec4_why">Menos tempo procurando, mais tempo resolvendo.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/chamados/busca.pt.webp" data-i18n-src="rec4_img" data-i18n-alt="rec4_alt" alt="Busca global listando chamados, artigos, itens do catálogo e ativos" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- #mobile: optional, only if the module has app functionality -->
+    <section id="mobile" class="px-6 py-20">
+      <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-16">
+        <div class="md:w-1/2">
+          <p class="font-headline text-xs font-bold uppercase tracking-widest text-secondary mb-3" data-i18n="mobile_eyebrow">No celular</p>
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="mobile_h2">A lista de chamados no app</h2>
+          <p class="text-on-surface-variant leading-relaxed" data-i18n="mobile_p">Acompanhe os chamados também pelo app do CapyDesk no celular.</p>
+        </div>
+        <div class="md:w-1/2 flex justify-center">
+          <img src="/images/v2/mobile/lista-tickets.pt.webp" data-i18n-src="mobile_img" data-i18n-alt="mobile_alt" alt="Lista de chamados no app CapyDesk para celular" width="1284" height="2778" loading="lazy" class="shot w-64 h-auto rounded-3xl"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- #inclui: compact list of smaller capabilities -->
+    <section id="inclui" class="bg-surface-container-low px-6 py-20">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-8" data-i18n="inclui_h2">Também inclui</h2>
+        <ul class="grid sm:grid-cols-2 gap-x-10 gap-y-4">
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_1">Vínculos entre chamados, subtarefas e mesclagem</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_2">Presença ao vivo: veja quem está no chamado</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_3">Ações em massa</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_4">Fechamento, reabertura e atribuição automáticos</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_5">Catálogo de serviços com 13 tipos de campo</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_6">Pesquisa de satisfação (CSAT)</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_7">Dossiê do chamado para exportar</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_8">26 relatórios</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_9">Relatórios agendados por e-mail</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_10">Painéis para TV</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- #cta -->
+    <section id="cta" class="px-6 py-20">
+      <div class="max-w-5xl mx-auto bg-gradient-to-br from-primary to-primary-container rounded-3xl px-8 py-16 text-center">
+        <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4" data-i18n="cta_h2">Veja o CapyDesk com os seus chamados</h2>
+        <p class="text-primary-fixed max-w-xl mx-auto mb-8" data-i18n="cta_p">Crie sua conta e comece a organizar a fila hoje, ou fale com a gente para tirar dúvidas.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/signup/" class="bg-tertiary-fixed-dim text-on-tertiary-fixed px-8 py-3.5 rounded-lg font-headline text-sm font-bold active:scale-95 transition-all" data-i18n="cta_trial">Teste grátis</a>
+          <a href="/index.html#contato" class="bg-white/10 text-white hover:bg-white/20 px-8 py-3.5 rounded-lg font-headline text-sm font-semibold transition-all" data-i18n="cta_talk">Falar com a gente</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    mountChrome();
+    initPage(window.PAGE_I18N);
+  </script>
+</body>
+</html>

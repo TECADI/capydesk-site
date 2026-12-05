@@ -1,0 +1,135 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Segurança e LGPD — CapyDesk</title>
+  <meta name="description" data-i18n-content="meta_description" content="Isolamento dos dados de cada empresa no banco, login único e provisionamento com Microsoft Entra ID, anonimização conforme a LGPD e acesso controlado e auditado. Conheça a segurança do CapyDesk."/>
+  <link rel="canonical" href="https://www.capydesk.com.br/recursos/seguranca.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:site_name" content="CapyDesk"/>
+  <meta property="og:title" data-i18n-content="og_title" content="Segurança e LGPD — CapyDesk"/>
+  <meta property="og:description" data-i18n-content="og_description" content="Dados isolados por empresa no banco, SSO e SCIM com Microsoft Entra ID, anonimização LGPD e acesso auditado."/>
+  <meta property="og:image" content="https://www.capydesk.com.br/images/v2/seguranca/og.png"/>
+  <meta property="og:url" content="https://www.capydesk.com.br/recursos/seguranca.html"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
+  <link rel="apple-touch-icon" href="/images/icon-192.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    /* Sticky nav is ~72px tall; anchored sections clear it. */
+    section[id] { scroll-margin-top: 6rem; }
+    .shot { box-shadow: 0 8px 32px rgba(26, 28, 30, 0.08); }
+  </style>
+  <script src="/js/lang.js"></script>
+  <script src="/js/site-chrome.js"></script>
+  <script src="/js/page-i18n.js"></script>
+  <script src="/js/i18n/seguranca.js"></script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+
+  <header id="site-nav"></header>
+
+  <main class="flex-1">
+
+    <!-- #topo -->
+    <section id="topo" class="px-6 pt-36 pb-12">
+      <div class="max-w-3xl mx-auto">
+        <p class="font-headline text-xs font-bold uppercase tracking-widest text-secondary mb-4" data-i18n="topo_eyebrow">Segurança e LGPD</p>
+        <h1 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight text-primary leading-tight mb-6" data-i18n="topo_h1">Os dados da sua empresa ficam separados, e o acesso do suporte fica registrado.</h1>
+        <p class="text-lg text-on-surface-variant leading-relaxed mb-8" data-i18n="topo_p">O CapyDesk isola os dados de cada empresa no banco, conecta o login ao Microsoft Entra ID, trata pedidos de exclusão conforme a LGPD e registra cada acesso do suporte, com o motivo.</p>
+        <a href="/signup/" class="inline-block bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3.5 rounded-lg font-headline text-sm font-semibold shadow-sm active:scale-95 transition-all" data-i18n="topo_cta">Teste grátis</a>
+      </div>
+    </section>
+
+    <!-- #tela -->
+    <section id="tela" class="px-6 pb-20">
+      <div class="max-w-4xl mx-auto shot rounded-2xl overflow-hidden bg-surface-container-lowest">
+        <img src="/images/v2/seguranca/sso.pt.webp" data-i18n-src="tela_img" data-i18n-alt="tela_alt" alt="Tela Single Sign-On com a aba Configuração, a Configuração OIDC com ID do Tenant Azure AD, ID do Cliente, Segredo do Cliente e Domínio de E-mail de demonstração, os botões Salvar Configurações OIDC e Testar Conexão, a chave Habilitar SSO desabilitada e a opção Provisionar usuários automaticamente. Ao lado, a aba Provisionamento SCIM" width="2400" height="1500" class="w-full h-auto max-h-[36rem] object-cover object-top"/>
+      </div>
+    </section>
+
+    <!-- #recursos -->
+    <section id="recursos" class="bg-surface-container-low px-6 py-20">
+      <div class="max-w-6xl mx-auto flex flex-col gap-24">
+
+        <article class="max-w-3xl mx-auto">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec1_title">Dados isolados por empresa, no banco</h2>
+          <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec1_what">O isolamento dos dados de cada empresa é aplicado no próprio banco de dados, com segurança em nível de linha (row-level security) do Postgres, e não apenas na aplicação.</p>
+          <p class="font-semibold text-secondary" data-i18n="rec1_why">Uma empresa não enxerga os dados de outra.</p>
+        </article>
+
+        <article class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec2_title">Quem vê o quê na base de conhecimento</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec2_what">Na base de conhecimento, a tela Acessos mostra, para cada grupo, o que um membro só daquele grupo pode fazer em cada artigo. Dá para filtrar por grupo, categoria e nível e exportar em CSV.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec2_why">Você confere quem vê o quê antes de alguém perguntar.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/seguranca/acesso.pt.webp" data-i18n-src="rec2_img" data-i18n-alt="rec2_alt" alt="Aba Acessos da Base de Conhecimento, com o aviso Cada célula mostra o que um membro SÓ daquele grupo pode fazer, os filtros Grupo, Categoria e Nível, o botão Exportar CSV e uma tabela de artigos por grupo, com as colunas Atendimento, Infraestrutura de TI, Pessoas e RH e Sistemas Corporativos" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="max-w-3xl mx-auto">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec3_title">SSO e SCIM com Microsoft Entra ID</h2>
+          <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec3_what">Conecte o login do CapyDesk ao Microsoft Entra ID por OIDC, com descoberta pelo domínio de e-mail, e provisione usuários automaticamente. O provisionamento SCIM tem uma aba própria na mesma tela.</p>
+          <p class="font-semibold text-secondary" data-i18n="rec3_why">Sua equipe entra com a conta corporativa que já usa.</p>
+        </article>
+
+        <article class="max-w-3xl mx-auto">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec4_title">LGPD: anonimização após o pedido de exclusão</h2>
+          <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec4_what">Depois de um pedido de exclusão, os dados pessoais são anonimizados em 30 dias.</p>
+          <p class="font-semibold text-secondary" data-i18n="rec4_why">Os pedidos de exclusão têm um prazo definido e são tratados no próprio sistema.</p>
+        </article>
+
+        <article class="max-w-3xl mx-auto">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec5_title">Acesso de suporte auditado</h2>
+          <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec5_what">O acesso do suporte aos dados de uma empresa exige um motivo informado e fica registrado numa trilha de auditoria. Os administradores da plataforma entram com verificação em duas etapas (2FA).</p>
+          <p class="font-semibold text-secondary" data-i18n="rec5_why">Todo acesso de suporte deixa um registro com o motivo.</p>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- #inclui -->
+    <section id="inclui" class="px-6 py-20">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-8" data-i18n="inclui_h2">Também inclui</h2>
+        <ul class="grid sm:grid-cols-2 gap-x-10 gap-y-4">
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_1">Verificação do tipo real do arquivo enviado, pelo conteúdo</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_2">Cabeçalhos de segurança CSP e HSTS</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_3">Segredos criptografados</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_4">Backups criptografados</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_5">Servidor SMTP próprio da empresa para o envio de e-mails</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- #cta -->
+    <section id="cta" class="px-6 py-20">
+      <div class="max-w-5xl mx-auto bg-gradient-to-br from-primary to-primary-container rounded-3xl px-8 py-16 text-center">
+        <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4" data-i18n="cta_h2">Conheça o CapyDesk por dentro</h2>
+        <p class="text-primary-fixed max-w-xl mx-auto mb-8" data-i18n="cta_p">Crie sua conta e explore as configurações de segurança, ou fale com a gente para tirar dúvidas.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/signup/" class="bg-tertiary-fixed-dim text-on-tertiary-fixed px-8 py-3.5 rounded-lg font-headline text-sm font-bold active:scale-95 transition-all" data-i18n="cta_trial">Teste grátis</a>
+          <a href="/index.html#contato" class="bg-white/10 text-white hover:bg-white/20 px-8 py-3.5 rounded-lg font-headline text-sm font-semibold transition-all" data-i18n="cta_talk">Falar com a gente</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    mountChrome();
+    initPage(window.PAGE_I18N);
+  </script>
+</body>
+</html>

@@ -89,6 +89,9 @@ If accessibility requires a container boundary, use a **Ghost Border**: `outline
 ### Signature Component: The "Capy-Tray"
 A bottom-anchored, glassmorphic slide-out panel for quick actions. It uses `surface_container_lowest` with 70% opacity and a heavy backdrop blur, allowing the dashboard data to remain visible behind the "frosted" interface.
 
+### Site pattern: Module page skeleton (`/recursos/*.html`)
+Every module page uses the same sections, in order: `#topo` (eyebrow, H1 with the outcome, one problem paragraph, "Teste grátis"), `#tela` (one hero screenshot), `#recursos` on `surface-container-low` (3–5 feature blocks alternating text and image; each has a title, what it does and a teal "why it matters" line; opt-in features carry the "Ativável por empresa" pill badge above the block title — key `rec_badge`, classes `inline-block bg-tertiary-fixed text-on-tertiary-fixed text-xs font-semibold px-3 py-1 rounded-full mb-4` — never a plan name), an optional `#mobile` band, `#inclui` ("Também inclui" checklist), and `#cta` (gradient band with "Teste grátis" and "Falar com a gente" → `/index.html#contato`). Nav and footer come from `js/site-chrome.js`; copy lives in `js/i18n/<page>.js` and images swap per language through `data-i18n-src` (`images/v2/<module>/<name>.<lang>.webp`), falling back to the pt file if the translated one fails to load. Anchored sections keep `scroll-margin-top` so they clear the fixed nav.
+
 ---
 
 ## 6. Do’s and Don'ts

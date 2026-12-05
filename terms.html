@@ -5,76 +5,14 @@
   <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
   <title>Termos de Uso — CapyDesk</title>
   <meta name="description" content="Termos de Uso do CapyDesk. / CapyDesk Terms of Use."/>
+  <link rel="canonical" href="https://www.capydesk.com.br/terms.html"/>
   <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
   <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
   <link rel="apple-touch-icon" href="/images/icon-192.png"/>
   <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
   <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
-  <script id="tailwind-config">
-        tailwind.config = {
-            darkMode: "class",
-            theme: {
-                extend: {
-                    colors: {
-                        "on-tertiary": "#ffffff",
-                        "outline-variant": "#c4c6cf",
-                        "surface-dim": "#dad9dd",
-                        "inverse-primary": "#adc7f7",
-                        "surface-bright": "#faf9fd",
-                        "surface-container-highest": "#e3e2e6",
-                        "on-secondary-fixed": "#002020",
-                        "on-background": "#1a1c1e",
-                        "on-secondary-fixed-variant": "#004f50",
-                        "secondary-fixed": "#a5eff0",
-                        "on-surface-variant": "#43474e",
-                        "outline": "#74777f",
-                        "on-primary": "#ffffff",
-                        "secondary-fixed-dim": "#89d3d4",
-                        "error": "#ba1a1a",
-                        "on-tertiary-fixed": "#271900",
-                        "on-primary-container": "#86a0cd",
-                        "on-primary-fixed": "#001b3c",
-                        "on-error-container": "#93000a",
-                        "background": "#faf9fd",
-                        "surface-container-lowest": "#ffffff",
-                        "on-tertiary-container": "#cb9524",
-                        "surface": "#faf9fd",
-                        "surface-container": "#efedf1",
-                        "surface-container-high": "#e9e7eb",
-                        "inverse-on-surface": "#f1f0f4",
-                        "surface-container-low": "#f4f3f7",
-                        "primary": "#002045",
-                        "on-primary-fixed-variant": "#2d476f",
-                        "primary-container": "#1a365d",
-                        "surface-tint": "#455f88",
-                        "secondary": "#13696a",
-                        "inverse-surface": "#2f3033",
-                        "error-container": "#ffdad6",
-                        "on-surface": "#1a1c1e",
-                        "tertiary": "#2d1d00",
-                        "tertiary-fixed": "#ffdeaa",
-                        "tertiary-fixed-dim": "#f8bc4b",
-                        "on-secondary-container": "#1a6d6e",
-                        "secondary-container": "#a2eded",
-                        "on-tertiary-fixed-variant": "#5f4100",
-                        "on-error": "#ffffff",
-                        "primary-fixed": "#d6e3ff",
-                        "primary-fixed-dim": "#adc7f7",
-                        "on-secondary": "#ffffff",
-                        "surface-variant": "#e3e2e6",
-                        "tertiary-container": "#493100"
-                    },
-                    fontFamily: {
-                        "headline": ["Plus Jakarta Sans"],
-                        "body": ["Inter"],
-                        "label": ["Inter"]
-                    },
-                    borderRadius: {"DEFAULT": "0.5rem", "lg": "0.75rem", "xl": "1rem", "2xl": "1.5rem", "3xl": "2rem", "full": "9999px"},
-                },
-            },
-        }
-  </script>
+  <script src="/js/tailwind-config.js"></script>
   <style>
     body { font-family: 'Inter', sans-serif; }
     .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
@@ -83,52 +21,13 @@
         radial-gradient(circle at 100% 0%, rgba(26, 54, 93, 0.08) 0%, transparent 50%),
         #FAF9FD;
     }
-    .mobile-menu {
-      max-height: 0;
-      overflow: hidden;
-      transition: max-height 0.3s ease-out;
-    }
-    .mobile-menu.open { max-height: 300px; }
   </style>
   <script src="/js/lang.js"></script>
+  <script src="/js/site-chrome.js"></script>
 </head>
 <body class="page-bg text-on-background min-h-screen flex flex-col">
 
-  <!-- Nav -->
-  <nav class="bg-[#FAF9FD]/80 dark:bg-[#1A1C1E]/80 backdrop-blur-xl fixed top-0 w-full z-50">
-    <div class="flex justify-between items-center px-8 py-4 max-w-7xl mx-auto">
-      <div class="flex items-center gap-8">
-        <a class="flex items-center gap-2" href="/">
-          <img alt="CapyDesk Logo" class="h-10 w-auto" src="/images/logo.png"/>
-        </a>
-        <div class="hidden md:flex items-center gap-6 border-l border-outline-variant/30 pl-6">
-          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#features" data-i18n="nav_features">Recursos</a>
-          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#pricing" data-i18n="nav_pricing">Preços</a>
-          <a class="nav-link relative font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:text-[#13696A] transition-all duration-200" href="/#contact" data-i18n="nav_contact">Contato</a>
-        </div>
-      </div>
-      <div class="flex items-center gap-4">
-        <div class="flex items-center gap-2 mr-2 bg-surface-container rounded-lg p-1">
-          <button id="lang-pt" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">PT-BR</button>
-          <button id="lang-en" type="button" class="px-2 py-1 text-[10px] font-bold rounded transition-colors">EN</button>
-        </div>
-        <a href="https://app.capydesk.com.br" class="hidden sm:block font-['Plus_Jakarta_Sans'] text-sm font-semibold tracking-tight text-[#1A1C1E] dark:text-[#C4C6CF] hover:bg-[#EFEDF1] px-4 py-2 rounded-lg transition-all active:scale-95" data-i18n="nav_login">Entrar</a>
-        <button id="hamburger-btn" type="button" onclick="toggleMobileMenu()" class="md:hidden flex items-center justify-center w-10 h-10 rounded-lg hover:bg-surface-container-high transition-colors">
-          <span class="material-symbols-outlined">menu</span>
-        </button>
-      </div>
-    </div>
-    <div id="mobile-menu" class="mobile-menu md:hidden bg-surface-container-low border-t border-outline-variant/20">
-      <div class="flex flex-col px-8 py-4 gap-3">
-        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#features" data-i18n="nav_features">Recursos</a>
-        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#pricing" data-i18n="nav_pricing">Preços</a>
-        <a onclick="toggleMobileMenu()" class="font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2 text-[#1A1C1E] hover:text-[#13696A] transition-colors" href="/#contact" data-i18n="nav_contact">Contato</a>
-        <div class="flex gap-3 pt-2 border-t border-outline-variant/20">
-          <a href="https://app.capydesk.com.br" class="flex-1 text-center font-['Plus_Jakarta_Sans'] text-sm font-semibold py-2.5 rounded-lg border border-primary text-primary hover:bg-primary hover:text-white transition-all" data-i18n="nav_login">Entrar</a>
-        </div>
-      </div>
-    </div>
-  </nav>
+  <header id="site-nav"></header>
 
   <!-- Content -->
   <main class="flex-1 max-w-3xl mx-auto px-6 pt-32 pb-16">
@@ -339,105 +238,20 @@
 
   </main>
 
-  <footer class="text-center text-xs text-on-surface-variant py-6 border-t border-outline-variant/20 mt-4">
-    © 2026 CapyDesk
-    · <a href="/" class="hover:text-primary" data-i18n="footer_back">Voltar para o site</a>
-    · <a href="/terms.html" class="hover:text-primary" data-i18n="footer_terms">Termos</a>
-    · <a href="/privacy.html" class="hover:text-primary" data-i18n="footer_privacy">Privacidade</a>
-    · <a href="/#contact" class="hover:text-primary" data-i18n="footer_contact">Contato</a>
-  </footer>
+  <footer id="site-footer"></footer>
 
   <script>
-  // ============================================================
-  // i18n chrome strings
-  // ============================================================
-  const translations = {
-    pt: {
-      nav_features: 'Recursos',
-      nav_pricing: 'Preços',
-      nav_contact: 'Contato',
-      nav_login: 'Entrar',
-      footer_back: 'Voltar para o site',
-      footer_terms: 'Termos',
-      footer_privacy: 'Privacidade',
-      footer_contact: 'Contato',
-    },
-    en: {
-      nav_features: 'Features',
-      nav_pricing: 'Pricing',
-      nav_contact: 'Contact',
-      nav_login: 'Sign In',
-      footer_back: 'Back to the site',
-      footer_terms: 'Terms',
-      footer_privacy: 'Privacy',
-      footer_contact: 'Contact',
-    },
-  };
-
-  let currentLang = window.getLang();
-
-  function t(key) {
-    return (translations[currentLang] && translations[currentLang][key]) || key;
-  }
-
+  // Legal pages: bilingual blocks toggled by [data-lang]; nav/footer come from site-chrome.js.
   function applyLangBlocks() {
-    // Toggle [data-lang] content blocks
+    const lang = window.getLang();
+    document.documentElement.lang = lang === 'pt' ? 'pt-BR' : 'en';
     for (const el of document.querySelectorAll('[data-lang]')) {
-      const lang = el.getAttribute('data-lang');
-      el.classList.toggle('hidden', lang !== currentLang);
+      el.classList.toggle('hidden', el.getAttribute('data-lang') !== lang);
     }
   }
-
-  function applyI18n() {
-    document.documentElement.lang = currentLang === 'pt' ? 'pt-BR' : 'en';
-    // Chrome strings via data-i18n
-    for (const el of document.querySelectorAll('[data-i18n]')) {
-      const key = el.getAttribute('data-i18n');
-      const val = t(key);
-      el.textContent = val;
-    }
-    applyLangBlocks();
-    updateLangToggleStyles();
-  }
-
-  function updateLangToggleStyles() {
-    const pt = document.getElementById('lang-pt');
-    const en = document.getElementById('lang-en');
-    pt.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'pt' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
-    en.className = 'px-2 py-1 text-[10px] font-bold rounded transition-colors ' + (currentLang === 'en' ? 'bg-primary text-white' : 'text-on-surface-variant hover:bg-surface-container-high');
-  }
-
-  document.getElementById('lang-pt').addEventListener('click', () => {
-    currentLang = 'pt';
-    window.setLang('pt');
-    applyI18n();
-  });
-  document.getElementById('lang-en').addEventListener('click', () => {
-    currentLang = 'en';
-    window.setLang('en');
-    applyI18n();
-  });
-
-  // ============================================================
-  // Mobile menu
-  // ============================================================
-  function toggleMobileMenu() {
-    const menu = document.getElementById('mobile-menu');
-    const btn = document.getElementById('hamburger-btn');
-    menu.classList.toggle('open');
-    const isOpen = menu.classList.contains('open');
-    btn.replaceChildren();
-    const icon = document.createElement('span');
-    icon.className = 'material-symbols-outlined';
-    icon.textContent = isOpen ? 'close' : 'menu';
-    btn.appendChild(icon);
-  }
-  window.toggleMobileMenu = toggleMobileMenu;
-
-  // ============================================================
-  // Boot
-  // ============================================================
-  applyI18n();
+  applyLangBlocks();
+  window.addEventListener('capydesk-lang-change', applyLangBlocks);
+  window.mountChrome();
   </script>
 
 </body>

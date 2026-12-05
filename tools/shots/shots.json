@@ -1,0 +1,33 @@
+{
+  "$comment": "One entry per site image. `name` is <module>/<image>; the capture writes <out>/<name>.<pt|en>.png and to_webp.py turns it into images/v2/<name>.<pt|en>.webp. `as` is the session (admin = Ana, agent = Bruno, requester = Patrícia, public = no login). `setup` names a function in capture-site-shots.ts that prepares the screen; `route` is where it starts ({placeholders} are resolved from the fixture). `clip` is optional: a CSS selector, or a named clip the setup computes (termContent, contentHeight, wholeRule, qrCard, readerColumn). `origin` serves the app under a demo origin (the browser never reaches it; Playwright answers from the dev server) so what the page derives from window.location — the asset QR — points at a demo host. `og: true` marks the image whose pt version becomes <module>/og.png (1200x630); `ogTop` (CSS px) starts that crop lower down. `requires` marks a shot that needs something the stack may not have yet; such shots run only with --only or --with-requires.",
+  "defaults": {"viewport": "1440x900", "deviceScaleFactor": 2, "theme": "light", "locales": ["pt", "en"]},
+  "shots": [
+    {"name": "home/dashboard", "as": "agent", "route": "/", "setup": "dashboard", "og": true},
+
+    {"name": "chamados/lista", "as": "agent", "route": "/tickets", "setup": "ticketList", "og": true, "sidebar": "collapsed"},
+    {"name": "chamados/espera", "as": "agent", "route": "/tickets/{waitingTicketId}", "setup": "ticketWaiting", "sidebar": "collapsed"},
+    {"name": "chamados/aprovacao", "as": "public", "route": "/approval#t={approvalToken}", "setup": "approvalPage"},
+    {"name": "chamados/sla", "as": "admin", "route": "/admin/sla?tab=policies", "setup": "slaPolicies", "sidebar": "collapsed"},
+    {"name": "chamados/busca", "as": "agent", "route": "/tickets", "setup": "globalSearch", "sidebar": "collapsed"},
+
+    {"name": "kb/central", "as": "public", "route": "http://capivara.kb.capydesk.local:3000/{publicLocale}/clientes/entregas/{trackSlug}", "setup": "helpCenter", "clip": "readerColumn", "og": true},
+    {"name": "kb/ia", "as": "admin", "route": "/kb", "setup": "kbAiAnswer", "requires": "kbAi"},
+    {"name": "kb/versoes", "as": "admin", "route": "/kb/articles/by-slug/{passwordSlug}", "setup": "kbVersionCompare"},
+    {"name": "kb/analytics", "as": "admin", "route": "/reports", "setup": "kbAnalytics", "sidebar": "collapsed"},
+
+    {"name": "ativos/custodia", "as": "admin", "route": "/assets/{custodyAssetId}", "setup": "assetCustody", "origin": "https://app.capivara.demo.example", "clip": "qrCard", "og": true},
+    {"name": "ativos/termo", "as": "admin", "route": "/assets/{custodyAssetId}", "setup": "assetTerm", "clip": "termContent"},
+    {"name": "ativos/reparo", "as": "admin", "route": "/repairs/{repairId}", "setup": "repairOrder", "clip": "contentHeight", "sidebar": "collapsed"},
+    {"name": "ativos/meus", "as": "requester", "route": "/meus-equipamentos", "setup": "myEquipment"},
+
+    {"name": "automacao/regra", "as": "admin", "route": "/admin/rules/{nestedRuleId}", "setup": "ruleEditor", "clip": "wholeRule", "sidebar": "collapsed", "og": true, "ogTop": 560},
+    {"name": "automacao/porque", "as": "admin", "route": "/admin/rules/{nestedRuleId}", "setup": "ruleExplain", "sidebar": "collapsed"},
+    {"name": "automacao/timeline", "as": "admin", "route": "/tickets/{automationTicketId}", "setup": "automationTimeline", "sidebar": "collapsed"},
+
+    {"name": "integracoes/chaves", "as": "admin", "route": "/admin/settings?tab=api-keys", "setup": "apiKeyCreated", "og": true},
+    {"name": "integracoes/webhooks", "as": "admin", "route": "/admin/settings?tab=webhooks", "setup": "webhooks"},
+
+    {"name": "seguranca/sso", "as": "admin", "route": "/admin/sso", "setup": "ssoSettings", "og": true},
+    {"name": "seguranca/acesso", "as": "admin", "route": "/admin/kb?tab=access", "setup": "kbAccessAudit", "sidebar": "collapsed"}
+  ]
+}
