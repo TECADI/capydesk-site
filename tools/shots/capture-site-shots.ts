@@ -41,7 +41,7 @@
  *   --shots=FILE  --links=FILE    shots.json / approval links of the seed
  * Then: python3 -I tools/shots/to_webp.py <out> images/v2 (site repo).
  */
-import {chromium, type Browser, type BrowserContext, type Page} from '@playwright/test';
+import {chromium, type Browser, type BrowserContext, type Page, type Route} from '@playwright/test';
 import {existsSync, mkdirSync, readFileSync} from 'node:fs';
 import {dirname, resolve} from 'node:path';
 
@@ -90,6 +90,9 @@ interface Shot {
   og?: boolean;
   requires?: string;
   sidebar?: 'collapsed' | 'expanded';
+  /** Serve the app under this origin instead of WEB (see makeContext). */
+  origin?: string;
+  ogTop?: number;
 }
 const spec = JSON.parse(readFileSync(SHOTS_FILE, 'utf8')) as {
   defaults: {viewport: string; deviceScaleFactor: number};
@@ -155,7 +158,8 @@ async function loadFixture(token: string): Promise<Fixture> {
   const assets = await getJson<{assets: Array<{id: string; companyAssetNumber: string}>}>(token, '/assets?limit=5&search=CAP-NB-0140');
   const repairs = await getJson<{repairs: Array<{id: string; repairNumber: number}>}>(token, '/repairs?limit=10');
   const rules = await getJson<{rules: Array<{id: string; name: string}>}>(token, '/admin/rules');
-  const rule = rules.rules.find(r => r.name === 'Parada de operação no CD → Urgente');
+  // The rule whose conditions and actions are all plain text (no ids on screen).
+  const rule = rules.rules.find(r => r.name === 'Coletor ou etiquetadora parada → avisar o solicitante');
   const asset = assets.assets.find(a => a.companyAssetNumber === 'CAP-NB-0140');
   const repair = repairs.repairs.find(r => r.repairNumber === 1);
   if (!rule || !asset || !repair) throw new Error('fixture: rule/asset/repair missing — run seed-site-demo.ts');
@@ -171,7 +175,7 @@ async function loadFixture(token: string): Promise<Fixture> {
   return {
     waitingTicketId: find('Liberar VPN para trabalho remoto', 'awaiting_requester').id,
     automationTicketId: find('WMS parado no CD Cajamar — expedição sem coletor').id,
-    explainTicketNumber: find('Divergência de saldo entre WMS e ERP').ticketNumber,
+    explainTicketNumber: find('Coletor não conecta no Wi-Fi da rua C').ticketNumber,
     custodyAssetId: asset.id,
     repairId: repair.id,
     nestedRuleId: rule.id,
@@ -192,6 +196,7 @@ const L = {
     compare: 'Comparar selecionadas', generate: 'Gerar Chave', keyName: 'ERP Financeiro', role: 'Papel da integração',
     agentRole: 'Agente', groups: 'Grupos', group: 'Sistemas Corporativos', edit: 'Editar', passwordSlug: 'como-redefinir-sua-senha',
     aiQuestion: 'Como conecto na VPN pelo Windows?', name: 'Nome', conditions: 'Condições', category: 'Categoria',
+    addAction: 'Adicionar ação', trackSlug: 'como-rastrear-sua-entrega',
     sso: ['ID do Tenant Azure AD', 'ID do Cliente', 'Segredo do Cliente', 'Domínio de E-mail'],
   },
   en: {
@@ -200,6 +205,7 @@ const L = {
     compare: 'Compare selected', generate: 'Generate Key', keyName: 'ERP Finance', role: 'Integration role',
     agentRole: 'Agent', groups: 'Groups', group: 'Sistemas Corporativos', edit: 'Edit', passwordSlug: 'how-to-reset-your-password',
     aiQuestion: 'How do I connect to the VPN on Windows?', name: 'Name', conditions: 'Conditions', category: 'Category',
+    addAction: 'Add action', trackSlug: 'how-to-track-your-delivery',
     sso: ['Azure AD Tenant ID', 'Client ID', 'Client Secret', 'Email Domain'],
   },
 } as const;
@@ -211,7 +217,7 @@ const TUTORIALS = [
 ];
 
 async function makeContext(
-  browser: Browser, session: Session | null, tag: string, opts: {collapsed: boolean; allowAi: boolean}
+  browser: Browser, session: Session | null, tag: string, opts: {collapsed: boolean; allowAi: boolean; appOrigin?: string}
 ): Promise<BrowserContext> {
   const ctx = await browser.newContext({
     viewport: {width: VW, height: VH}, deviceScaleFactor: DSF, locale: tag, timezoneId: 'America/Sao_Paulo', colorScheme: 'light',
@@ -234,6 +240,23 @@ async function makeContext(
       [session.token, session.user, TENANT, tag === 'en-US' ? 'en' : 'pt-BR', opts.collapsed, TUTORIALS]
     );
   }
+  // A demo origin for the app (`origin` in shots.json): the browser never
+  // reaches that host. Every request to it is fetched by Playwright from the
+  // dev server (WEB) and answered with that response, so the page's
+  // `window.location.origin` — and what the asset QR encodes — is the demo
+  // host. Registered FIRST so the read-only guard below runs before it (the
+  // guard falls back to this handler for what it lets through). Vite's HMR
+  // socket is mocked (left open, never connected).
+  const pass = (route: Route) => (opts.appOrigin ? route.fallback() : route.continue());
+  if (opts.appOrigin) {
+    const app = opts.appOrigin;
+    await ctx.route(`${app}/**`, async route => {
+      const target = WEB + route.request().url().slice(app.length);
+      const response = await route.fetch({url: target, maxRedirects: 0});
+      await route.fulfill({response});
+    });
+    await ctx.routeWebSocket(/.*/, () => {});
+  }
   // The public help center: root-relative URLs → the backend's /public/kb.
   await ctx.route(`${PUBLIC_ORIGIN}/**`, async route => {
     const req = route.request();
@@ -250,7 +273,7 @@ async function makeContext(
     const req = route.request();
     const m = req.method();
     if (m === 'GET' || m === 'OPTIONS' || m === 'HEAD') {
-      await route.continue();
+      await pass(route);
       return;
     }
     const path = new URL(req.url()).pathname.replace(/^\/api/, '');
@@ -261,7 +284,7 @@ async function makeContext(
         path === '/public/approvals/view' ||
         (opts.allowAi && path === '/kb/answer'))
     ) {
-      await route.continue();
+      await pass(route);
       return;
     }
     if (m === 'POST' && path === '/admin/api-keys') {
@@ -309,7 +332,15 @@ async function wheel(page: Page, dy: number, x = 760, y = 600): Promise<void> {
 
 type Clip = {x: number; y: number; width: number; height: number};
 interface Ctx {page: Page; ctx: BrowserContext; fx: Fixture; t: (typeof L)[Code]; code: Code; url: (route: string) => string}
-type SetupResult = void | {page?: Page; clip?: Clip};
+type SetupResult = void | {page?: Page; clip?: Clip; fullPage?: boolean};
+
+/** Bottom (CSS px) of the lowest card in the main area, plus a margin. */
+async function contentBottom(page: Page, margin = 24): Promise<number> {
+  const b = await page.evaluate(() =>
+    Math.max(...Array.from(document.querySelectorAll('main .MuiPaper-root, main .MuiCard-root')).map(e => e.getBoundingClientRect().bottom + window.scrollY))
+  );
+  return Math.ceil(b + margin);
+}
 
 // ── the screens ──────────────────────────────────────────────────────────────
 const SETUPS: Record<string, (c: Ctx, shot: Shot) => Promise<SetupResult>> = {
@@ -345,6 +376,12 @@ const SETUPS: Record<string, (c: Ctx, shot: Shot) => Promise<SetupResult>> = {
   async helpCenter({page, url}, s) {
     await page.goto(url(s.route));
     await settle(page, 1200);
+    // The reader's "skip to content" link draws a thin focus strip at the
+    // top-left edge; hidden for the picture (CSSOM, so the page's CSP allows it).
+    await page.evaluate(() => document.querySelectorAll<HTMLElement>('.skip-link').forEach(e => (e.style.display = 'none')));
+    // The reader is a single centred column: stop under the footer.
+    const bottom = await page.evaluate(() => document.querySelector('footer')?.getBoundingClientRect().bottom ?? 0);
+    return bottom > 0 ? {clip: {x: 0, y: 0, width: VW, height: Math.min(VH, Math.ceil(bottom + 8))}} : {};
   },
   async kbAiAnswer({page, t}, s) {
     await page.goto(WEB + s.route);
@@ -385,14 +422,17 @@ const SETUPS: Record<string, (c: Ctx, shot: Shot) => Promise<SetupResult>> = {
     await wheel(page, 420, 1200, 500);
   },
   async assetCustody({page, url, t}, s) {
+    // Served under the demo origin (`origin` in shots.json): the QR and the
+    // public URL below it point at https://app.capivara.demo.example/a/…
+    // Clipped at the bottom of the QR card (the "Informações" card under it
+    // only lists internal ids).
     await page.goto(url(s.route));
-    await settle(page, 1200);
-    // The QR card ends in the asset's public URL, which is the dev origin
-    // (`window.location.origin`). The picture stops above it.
-    const label = page.getByText(t.publicUrl, {exact: true}).first();
-    const box = await label.boundingBox();
-    const height = box ? Math.floor(box.y - 14) : VH;
-    return {clip: {x: 0, y: 0, width: VW, height}};
+    await settle(page, 1500);
+    const bottom = await page.getByText(t.publicUrl, {exact: true}).first().evaluate(el => {
+      const card = el.closest('.MuiPaper-root, .MuiCard-root') ?? el;
+      return card.getBoundingClientRect().bottom;
+    });
+    return {clip: {x: 0, y: 0, width: VW, height: Math.min(VH, Math.ceil(bottom + 10))}};
   },
   async assetTerm({page, ctx, url, t}, s) {
     await page.goto(url(s.route));
@@ -407,20 +447,31 @@ const SETUPS: Record<string, (c: Ctx, shot: Shot) => Promise<SetupResult>> = {
     );
     return {page: popup, clip: {x: 0, y: 0, width: VW, height: Math.min(VH, Math.ceil(bottom + 40))}};
   },
-  async repairOrder({page, url}, s) {
+  async repairOrder({page, url, t}, s) {
+    // The order's timeline (History tab): opened, sent to the vendor, loaner,
+    // the vendor's report and quote. Clipped to the cards' height.
     await page.goto(url(s.route));
     await settle(page, 1200);
+    await page.getByRole('tab', {name: t.history, exact: true}).click();
+    await settle(page, 1200);
+    return {clip: {x: 0, y: 0, width: VW, height: Math.min(VH, await contentBottom(page))}};
   },
   async myEquipment({page}, s) {
     await page.goto(WEB + s.route);
     await settle(page, 1200);
   },
   async ruleEditor({page, url, t}, s) {
+    // The whole rule, name to actions: taller than 900 px.
     await page.goto(url(s.route));
     await settle(page, 1500);
-    // Bring the condition tree to the top, just under the app bar.
-    const box = await page.getByText(t.conditions, {exact: true}).first().boundingBox();
-    await wheel(page, box ? Math.max(0, box.y - 90) : 500);
+    const add = await page.getByRole('button', {name: t.addAction}).last().boundingBox();
+    const scrollY = await page.evaluate(() => window.scrollY);
+    // A taller viewport for this one shot (the sidebar is 100vh, so a
+    // full-page capture would end it half-way): up to "Add action" + margin.
+    const height = add ? Math.ceil(add.y + scrollY + add.height + 14) : VH;
+    await page.setViewportSize({width: VW, height});
+    await settle(page, 800);
+    return {};
   },
   async ruleExplain({page, url, fx, t}, s) {
     await page.goto(url(s.route));
@@ -498,6 +549,8 @@ const sessions: Record<keyof typeof ACCOUNTS, Session> = {
 const fixture = await loadFixture(sessions.admin.token);
 console.log(`🔎 fixture: ${JSON.stringify({...fixture, approvalToken: fixture.approvalToken ? '(found)' : '(none)'})}`);
 
+/** `clip` values that name a clip the setup computes (not CSS selectors). */
+const NAMED_CLIPS = new Set(['termContent', 'contentHeight', 'wholeRule', 'qrCard', 'readerColumn']);
 const failures: string[] = [];
 for (const loc of LOCALES.filter(l => !ONLY_LOCALE || l.code === ONLY_LOCALE)) {
   console.log(`\n🌐 ${loc.code} (LANGUAGE=${loc.language})`);
@@ -510,7 +563,7 @@ for (const loc of LOCALES.filter(l => !ONLY_LOCALE || l.code === ONLY_LOCALE)) {
     mkdirSync(dirname(out), {recursive: true});
     const session = shot.as === 'public' ? null : sessions[shot.as];
     const ctx = await makeContext(browser, session, loc.tag, {
-      collapsed: shot.sidebar === 'collapsed', allowAi: shot.requires === 'kbAi',
+      collapsed: shot.sidebar === 'collapsed', allowAi: shot.requires === 'kbAi', appOrigin: shot.origin,
     });
     const page = await ctx.newPage();
     page.on('console', m => {
@@ -521,11 +574,11 @@ for (const loc of LOCALES.filter(l => !ONLY_LOCALE || l.code === ONLY_LOCALE)) {
     });
     const vars: Record<string, string> = {
       ...Object.fromEntries(Object.entries(fixture).map(([k, v]) => [k, String(v)])),
-      publicLocale: loc.publicLocale, passwordSlug: L[loc.code].passwordSlug,
+      publicLocale: loc.publicLocale, passwordSlug: L[loc.code].passwordSlug, trackSlug: L[loc.code].trackSlug,
     };
     const url = (route: string) => {
       const r = route.replace(/\{(\w+)\}/g, (_, k: string) => vars[k] ?? `{${k}}`);
-      return r.startsWith('http') ? r : WEB + r;
+      return r.startsWith('http') ? r : (shot.origin ?? WEB) + r;
     };
     try {
       const setup = SETUPS[shot.setup];
@@ -533,10 +586,10 @@ for (const loc of LOCALES.filter(l => !ONLY_LOCALE || l.code === ONLY_LOCALE)) {
       const res = (await setup({page, ctx, fx: fixture, t: L[loc.code], code: loc.code, url}, shot)) || {};
       const target = res.page ?? page;
       await parkPointer(target);
-      if (shot.clip && !res.clip && !['aboveQrUrl', 'termContent'].includes(shot.clip)) {
+      if (shot.clip && !res.clip && !NAMED_CLIPS.has(shot.clip)) {
         await target.locator(shot.clip).first().screenshot({path: out});
       } else {
-        await target.screenshot({path: out, ...(res.clip ? {clip: res.clip} : {})});
+        await target.screenshot({path: out, fullPage: res.fullPage === true, ...(res.clip ? {clip: res.clip} : {})});
       }
       console.log(`  📸 ${shot.name}.${loc.code}.png${res.clip ? ` (clip ${res.clip.width}×${res.clip.height})` : ''}`);
     } catch (err) {

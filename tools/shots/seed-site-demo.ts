@@ -358,7 +358,7 @@ const POLICY_NAMES = [
 const RULE_NAMES = [
   'Parada de operação no CD → Urgente', 'Chamados da Diretoria → prioridade Alta',
   'Acessos: etiqueta automática', 'Prioridade virou Urgente → nota para a coordenação',
-  'Sem retorno do solicitante há 2 dias úteis',
+  'Sem retorno do solicitante há 2 dias úteis', 'Coletor ou etiquetadora parada → avisar o solicitante',
 ];
 const VENDOR_NAMES = ['ReparaTec Assistência Técnica', 'Etiqueta Certa Automação', 'MobiServ Coletores e Móveis'];
 const ASSET_CATEGORY_NAMES = ['Notebooks', 'Desktops', 'Monitores', 'Celulares', 'Coletores de dados', 'Impressoras de etiquetas', 'Impressoras', 'Rede e Wi-Fi'];
@@ -453,7 +453,7 @@ async function removeOurs(): Promise<void> {
                awaiting_requester_enabled = false, awaiting_approval_enabled = false,
                awaiting_third_party_enabled = false, industry = NULL, company_size = NULL
              WHERE id = ${t}`;
-    await tx`UPDATE tenant_kb_theme SET portal_title = 'Portal Demo' WHERE tenant_id = ${t}`;
+    await tx`UPDATE tenant_kb_theme SET portal_title = 'Portal Demo', custom_css_slot = NULL WHERE tenant_id = ${t}`;
     console.log(`🧹 removed: ${ticketIds.length} tickets, ${assetIds.length} assets, ${NEW_IDS.length} people (+ rules, SLA, catalog, tags, vendors, webhook)`);
   });
 }
@@ -1146,6 +1146,12 @@ await api('ana', 'POST', `/repairs/${r3.id}/return`, {
   diagnosis: 'Conjunto de tela substituído por peça original. Leitor, Wi-Fi e bateria testados. Garantia da peça: 90 dias.',
 });
 await api('ana', 'POST', `/repairs/${r3.id}/close`, {cost: '640.00', invoiceNumber: 'NF-e 20931', isUnderWarranty: false});
+// #1's vendor reported back: a diagnosis and a quote (each edit is a timeline entry).
+await api('ana', 'PATCH', `/repairs/${r1.id}`, {
+  // ≤ 100 characters: the timeline shows a diagnosis edit unclipped up to that.
+  diagnosis: 'Laudo da ReparaTec: curto no circuito de carga da placa-mãe. Troca da placa aprovada.',
+});
+await api('ana', 'PATCH', `/repairs/${r1.id}`, {cost: '890.00'});
 console.log(`🔧 repair orders #${r1.repairNumber} (no fornecedor, atrasada, com reserva), #${r2.repairNumber} (solicitada), #${r3.repairNumber} (encerrada, R$ 640,00)`);
 
 // ── 8. owner SQL: back-dating ───────────────────────────────────────────────
@@ -1304,6 +1310,14 @@ const PENDING_ACK = new Set(['celMariana', 'nbThiago']);
   const sentAt = (await statusAt(nbTicket?.ticketId, 'awaiting_third_party')) ?? pastWorkday(7);
   const r1At = {opened: sentAt - 25 * MIN, sent: sentAt - 10 * MIN, loaner: sentAt - 5 * MIN, expected: sentAt + 7 * DAY};
   await moveRepair(r1.id, 'nbPatricia', r1At);
+  {
+    const nbId = assetIds.get('nbPatricia') as string;
+    const diagAt = new Date(r1At.sent + 2 * DAY + 5 * HOUR);
+    const costAt = new Date(r1At.sent + 2 * DAY + 5 * HOUR + 40 * MIN);
+    await sql`UPDATE asset_history SET created_at = ${diagAt} WHERE asset_id = ${nbId} AND event_type = 'repair_edited' AND field = 'diagnosis'`;
+    await sql`UPDATE asset_history SET created_at = ${costAt} WHERE asset_id = ${nbId} AND event_type = 'repair_edited' AND field = 'cost'`;
+    await sql`UPDATE asset_repair_orders SET updated_at = ${costAt} WHERE id = ${r1.id}`;
+  }
   const spareId = assetIds.get('nbSpare') as string;
   await sql`UPDATE asset_assignments SET assigned_at = ${new Date(r1At.loaner)}, created_at = ${new Date(r1At.loaner)}
             WHERE asset_id = ${spareId} AND is_loaner = true`;
@@ -1358,10 +1372,41 @@ console.log(`✅ ${worked.filter(x => x.approvalAt).length} pending approval lin
 // ── 11. the clock: enable the time-based rule sweep ─────────────────────────
 await api('ana', 'PUT', '/admin/rules/scheduler', {enabled: true});
 
+// ── 11b. a rule whose editor and explainer read as plain text ───────────────
+// Created after every ticket, so it has never run: only subject/description
+// conditions (no ids on screen) and actions with text values short enough
+// for the editor's fields.
+await api('ana', 'POST', '/admin/rules', {
+  isActive: true, selfExclude: true, name: RULE_NAMES[5], eventType: 'ticket.created', sortOrder: 6,
+  description: 'Coletor ou etiquetadora parada no CD: confirma o recebimento ao solicitante e lembra a TI de separar a reserva.',
+  root: {logicalOperator: 'and', negate: false, conditions: [], groups: [
+    {logicalOperator: 'or', negate: false, groups: [], conditions: [
+      cond('ticket.subject', 'contains', 'coletor'), cond('ticket.subject', 'contains', 'etiquetadora'),
+    ]},
+    {logicalOperator: 'or', negate: false, groups: [], conditions: [
+      cond('ticket.description', 'contains', 'não liga'), cond('ticket.description', 'contains', 'parada'),
+    ]},
+  ]},
+  actions: [
+    {type: 'send_email', params: {target: 'requester', subject: 'Chamado recebido',
+      body: 'Já estamos verificando o equipamento. Se a operação parou, ligue para o plantão de TI.'}},
+    {type: 'add_internal_note', params: {body: 'Separar reserva.'}},
+  ],
+});
+
 // ── 12. the public help center, on the dev root domain ──────────────────────
 // Through the admin API, as an admin would switch it on. The host resolves
 // nowhere: only a browser told to map it to 127.0.0.1 (the capture) reaches it.
 await api('ana', 'PUT', '/admin/kb/public-config', {publicEnabled: true, subdomain: PUBLIC_SUBDOMAIN});
+// Branding through the product's own theme: the company name as the header
+// wordmark (the tenant's custom-CSS slot; no logo image is invented) and the
+// brand colours the KB seed already set.
+await api('ana', 'PUT', '/admin/kb/public-config', {
+  theme: {
+    primaryColor: '#1F5F8B', secondaryColor: '#D9822B',
+    customCssSlot: 'header .logo img{display:none}header .logo::after{content:"Capivara Logística S.A.";font-weight:700;font-size:1.25rem;color:#1F5F8B;white-space:nowrap}',
+  },
+});
 {
   const cat = await api<{category: {id: string}}>('ana', 'POST', '/admin/kb/categories', PUBLIC_CATEGORY);
   const pubDoc = (blocks: PubBlock[]) => ({

@@ -122,9 +122,10 @@ What it adds on top of step 3:
 | Assets | 30 in 8 categories; 20 held by a person, 9 by a group, 1 in stock |
 | Repairs | 3 vendors; order at the vendor and overdue with a loaner out, one requested (linked to its ticket), one closed (R$ 640,00) |
 | Webhook | one subscription to `https://integracao.demo.example/webhooks/capydesk` (reserved name, never resolves; delivery is off anyway) |
-| Assets, custody, repairs (dates) | back-dated: assets bought months ago, handed over days later and acknowledged by their holders through the API (two recent handovers and Patrícia's loaner left unconfirmed); repair #1 opened when its ticket went to the vendor, #3 a month ago |
-| Public help center | switched on through the admin API on subdomain `capivara` → host `capivara.kb.capydesk.local` (dev `KB_PUBLIC_ROOT_DOMAIN`); its own category "Clientes e transportadoras" with 3 sections and 12 public articles (pt-BR + en-US). The KB seed's articles are not touched |
+| Assets, custody, repairs (dates) | back-dated: assets bought months ago, handed over days later and acknowledged by their holders through the API (two recent handovers and Patrícia's loaner left unconfirmed); repair #1 opened when its ticket went to the vendor, then the vendor's report (diagnosis) and quote (R$ 890,00) as two timeline edits; #3 a month ago |
+| Public help center | switched on through the admin API on subdomain `capivara` → host `capivara.kb.capydesk.local` (dev `KB_PUBLIC_ROOT_DOMAIN`); its own category "Clientes e transportadoras" with 3 sections and 12 public articles (pt-BR + en-US); branded through the theme: brand colours and the company name as the header wordmark (custom-CSS slot — no logo image). The KB seed's articles are not touched |
 | KB telemetry | four weeks of article views (`site-demo-` session ids) and internal searches by our people, 8 queries with no result — for the KB reports |
+| Rule for the pictures | "Coletor ou etiquetadora parada → avisar o solicitante": nested ALL/ANY on subject/description only, actions with text values (e-mail to the requester, short internal note) — the editor and the explainer show no ids. Created after the tickets, so it never ran |
 | Approval links | written to `backend/.site-demo-approval-links.json` (the DB keeps only hashes); the capture reads it |
 
 Checks after a run:
@@ -177,6 +178,11 @@ python3 -I tools/shots/to_webp.py /tmp/site-shots images/v2  # WebP q82 ≤2400 
   127.0.0.1 and the capture routes root-relative URLs to the backend's
   `/public/kb` prefix (what the production proxy does).
 - `--only=` takes names or module prefixes; `--locale=pt|en`.
+- `ativos/custodia` runs under `"origin": "https://app.capivara.demo.example"`:
+  Playwright answers that host from the dev server, so the asset's QR and
+  public URL point at the demo host instead of `localhost:5173`.
+- `automacao/regra` uses a taller viewport (the whole rule, name to actions);
+  its og crop starts at the conditions (`ogTop`).
 
 ## Teardown (when the site images are done)
 

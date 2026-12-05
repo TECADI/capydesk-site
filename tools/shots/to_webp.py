@@ -40,12 +40,15 @@ def to_webp(src: Path, dst: Path) -> None:
         im.save(dst, "WEBP", quality=QUALITY, method=6)
 
 
-def to_og(src: Path, dst: Path) -> None:
+def to_og(src: Path, dst: Path, top_css: int = 0) -> None:
     with Image.open(src) as im:
         im = im.convert("RGB")
+        # `top_css` (CSS px of the 1440-wide page) drops the crop lower down.
+        top = round(top_css * im.width / 1440)
+        im = im.crop((0, top, im.width, im.height))
         scale = max(OG_SIZE[0] / im.width, OG_SIZE[1] / im.height)
         im = im.resize((round(im.width * scale), round(im.height * scale)), Image.LANCZOS)
-        # Anchored top-left: the app bar and the sidebar stay whole.
+        # Anchored top-left: the app bar (or the `ogTop` line) and the sidebar stay whole.
         im = im.crop((0, 0, OG_SIZE[0], OG_SIZE[1]))
         dst.parent.mkdir(parents=True, exist_ok=True)
         im.save(dst, "PNG", optimize=True)
@@ -88,7 +91,7 @@ def main(argv: list[str]) -> int:
             print(f"  ! og source missing: {src}")
             continue
         module = shot["name"].split("/")[0]
-        to_og(src, out_dir / module / "og.png")
+        to_og(src, out_dir / module / "og.png", int(shot.get("ogTop", 0)))
         print(f"  {module}/og.png  <- {shot['name']}.pt")
 
     if mobile_src is not None:
