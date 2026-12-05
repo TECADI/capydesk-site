@@ -19,7 +19,7 @@
     card1_name: 'Chamados e SLA',
     card1_value: 'SLA que respeita a espera que não é sua.',
     card1_b1: 'O SLA pausa enquanto o chamado aguarda o solicitante, terceiros ou uma aprovação (ativável por empresa)',
-    card1_b2: 'Aprovação por um link enviado por e-mail, sem login',
+    card1_b2: 'Aprovação por um link enviado por e-mail, sem login (ativável por empresa)',
 
     card2_name: 'Base de conhecimento',
     card2_value: 'Respostas documentadas, para a equipe e para quem pede ajuda.',
@@ -32,14 +32,14 @@
     card3_b2: 'Devolução de tudo o que a pessoa tem em mãos no desligamento',
 
     card4_name: 'Automação',
-    card4_value: 'Regras de Chamados que você consegue conferir.',
+    card4_value: 'Regras de Tickets que você consegue conferir.',
     card4_b1: 'Condições E, OU e NÃO aninhadas; regras por tempo ativáveis por empresa',
     card4_b2: '"Por que não disparou?" confere a regra condição por condição',
 
     card5_name: 'Integrações e BI',
     card5_value: 'Os dados do service desk nos seus sistemas.',
     card5_b1: 'API pública e webhooks assinados',
-    card5_b2: 'Modelo pronto para o Power BI e integração com o Jira',
+    card5_b2: 'Modelo pronto para o Power BI e integração com o Jira (ativável por empresa)',
 
     card6_name: 'Segurança e LGPD',
     card6_value: 'Dados isolados por empresa e acesso de suporte auditado.',
@@ -92,7 +92,7 @@
     form_submit: 'Enviar mensagem',
     form_sending: 'Enviando...',
     toast_contact_success: 'Mensagem enviada com sucesso! Entraremos em contato em breve.',
-    toast_contact_error: 'Erro ao enviar. Tente novamente ou envie um e-mail diretamente.',
+    toast_contact_error: 'Erro ao enviar. Tente novamente.',
 
     back_to_top: 'Voltar ao topo',
   };
@@ -117,7 +117,7 @@
     card1_name: 'Tickets & SLA',
     card1_value: 'SLAs that respect waiting that isn\'t on you.',
     card1_b1: 'The SLA pauses while a ticket awaits the requester, a third party or an approval (can be enabled per company)',
-    card1_b2: 'Approval through a link sent by e-mail, no login needed',
+    card1_b2: 'Approval through a link sent by e-mail, no login needed (can be enabled per company)',
 
     card2_name: 'Knowledge base',
     card2_value: 'Documented answers, for your team and for the people asking for help.',
@@ -130,14 +130,14 @@
     card3_b2: 'Return everything a person holds when they leave the company',
 
     card4_name: 'Automation',
-    card4_value: 'Ticket rules you can check.',
+    card4_value: 'Ticket Rules you can check.',
     card4_b1: 'Nested AND, OR and NOT conditions; time-based rules can be enabled per company',
     card4_b2: '"Why did it not fire?" checks the rule condition by condition',
 
     card5_name: 'Integrations & BI',
     card5_value: 'Your service desk data in your other systems.',
     card5_b1: 'A public API and signed webhooks',
-    card5_b2: 'A ready Power BI template and a Jira integration',
+    card5_b2: 'A ready Power BI template and a Jira integration (can be enabled per company)',
 
     card6_name: 'Security & LGPD',
     card6_value: 'Data isolated per company and audited support access.',
@@ -190,7 +190,7 @@
     form_submit: 'Send message',
     form_sending: 'Sending...',
     toast_contact_success: 'Message sent successfully! We\'ll get back to you shortly.',
-    toast_contact_error: 'Failed to send. Please try again or email us directly.',
+    toast_contact_error: 'Failed to send. Please try again.',
 
     back_to_top: 'Back to top',
   };

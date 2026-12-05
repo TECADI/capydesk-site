@@ -28,8 +28,9 @@
     .shot { box-shadow: 0 8px 32px rgba(26, 28, 30, 0.08); }
     .toast { transform: translateY(150%); opacity: 0; transition: all 0.4s ease; }
     .toast.show { transform: translateY(0); opacity: 1; }
-    .back-to-top { opacity: 0; pointer-events: none; transition: opacity 0.3s ease; }
-    .back-to-top.visible { opacity: 1; pointer-events: auto; }
+    /* Hidden = not focusable either: visibility drops it from the tab order and the a11y tree. */
+    .back-to-top { opacity: 0; visibility: hidden; pointer-events: none; transition: opacity 0.3s ease, visibility 0s linear 0.3s; }
+    .back-to-top.visible { opacity: 1; visibility: visible; pointer-events: auto; transition: opacity 0.3s ease, visibility 0s; }
   </style>
   <script src="/js/lang.js"></script>
   <script src="/js/site-chrome.js"></script>
@@ -76,7 +77,7 @@
             <p class="text-on-surface font-medium leading-relaxed mb-4" data-i18n="card1_value">SLA que respeita a espera que não é sua.</p>
             <ul class="flex flex-col gap-2 mb-6 flex-1">
               <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card1_b1">O SLA pausa enquanto o chamado aguarda o solicitante, terceiros ou uma aprovação (ativável por empresa)</span></li>
-              <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card1_b2">Aprovação por um link enviado por e-mail, sem login</span></li>
+              <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card1_b2">Aprovação por um link enviado por e-mail, sem login (ativável por empresa)</span></li>
             </ul>
             <a href="/recursos/chamados-e-sla.html" class="font-headline text-sm font-semibold text-secondary hover:text-primary transition-colors"><span data-i18n="more">Saiba mais</span> <span class="sr-only" data-i18n="card1_name">Chamados e SLA</span> <span aria-hidden="true">→</span></a>
           </article>
@@ -103,7 +104,7 @@
           <article class="bg-surface-container-lowest rounded-2xl p-8 flex flex-col">
             <span class="material-symbols-outlined text-secondary text-3xl mb-4" aria-hidden="true">bolt</span>
             <h3 class="font-headline text-xl font-bold text-primary mb-2" data-i18n="card4_name">Automação</h3>
-            <p class="text-on-surface font-medium leading-relaxed mb-4" data-i18n="card4_value">Regras de Chamados que você consegue conferir.</p>
+            <p class="text-on-surface font-medium leading-relaxed mb-4" data-i18n="card4_value">Regras de Tickets que você consegue conferir.</p>
             <ul class="flex flex-col gap-2 mb-6 flex-1">
               <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card4_b1">Condições E, OU e NÃO aninhadas; regras por tempo ativáveis por empresa</span></li>
               <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card4_b2">"Por que não disparou?" confere a regra condição por condição</span></li>
@@ -116,7 +117,7 @@
             <p class="text-on-surface font-medium leading-relaxed mb-4" data-i18n="card5_value">Os dados do service desk nos seus sistemas.</p>
             <ul class="flex flex-col gap-2 mb-6 flex-1">
               <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card5_b1">API pública e webhooks assinados</span></li>
-              <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card5_b2">Modelo pronto para o Power BI e integração com o Jira</span></li>
+              <li class="flex items-start gap-2 text-sm text-on-surface-variant leading-relaxed"><span class="material-symbols-outlined text-secondary text-lg leading-5" aria-hidden="true">check</span><span data-i18n="card5_b2">Modelo pronto para o Power BI e integração com o Jira (ativável por empresa)</span></li>
             </ul>
             <a href="/recursos/integracoes.html" class="font-headline text-sm font-semibold text-secondary hover:text-primary transition-colors"><span data-i18n="more">Saiba mais</span> <span class="sr-only" data-i18n="card5_name">Integrações e BI</span> <span aria-hidden="true">→</span></a>
           </article>
@@ -253,7 +254,7 @@
   </div>
 
   <!-- Back to top -->
-  <button type="button" id="back-to-top" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="back-to-top fixed bottom-6 left-6 z-[80] w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary-container transition-all active:scale-95">
+  <button type="button" id="back-to-top" tabindex="-1" onclick="window.scrollTo({top:0,behavior:'smooth'})" class="back-to-top fixed bottom-6 left-6 z-[80] w-12 h-12 bg-primary text-white rounded-full shadow-lg flex items-center justify-center hover:bg-primary-container transition-all active:scale-95">
     <span class="material-symbols-outlined" aria-hidden="true">keyboard_arrow_up</span>
     <span class="sr-only" data-i18n="back_to_top">Voltar ao topo</span>
   </button>
@@ -306,7 +307,9 @@
 
     const backToTop = document.getElementById('back-to-top');
     window.addEventListener('scroll', () => {
-      backToTop.classList.toggle('visible', window.scrollY > 600);
+      const shown = window.scrollY > 600;
+      backToTop.classList.toggle('visible', shown);
+      backToTop.tabIndex = shown ? 0 : -1;
     }, { passive: true });
   </script>
 </body>

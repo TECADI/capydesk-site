@@ -50,6 +50,8 @@ const FORBIDDEN = [
 const SCRUB = {
   'terms.html': [/teste gratuito de 14 dias/g, /14-day free trial/g, /garantia formal de uptime/g, /formal uptime guarantee/g],
   'signup/index.html': [/(?<=data-i18n="signup_company">)Empresa(?=<)/g, /(?<=signup_company:\s*')Empresa(?=')/g],
+  // chrome (renderNav + renderFooter): "Empresa" is the pt footer column heading (Company), not a plan.
+  chrome: [/(?<=tracking-widest">)Empresa(?=<\/span>)/g],
 };
 
 function forbiddenHits(page, text) {
@@ -194,4 +196,186 @@ test('site-chrome nav/footer links resolve to repo files (pt and en, every page)
   }
   assert.ok(checked > 0, 'no chrome links found');
   assert.deepEqual(missing, []);
+});
+
+// Intrinsic size from the file header (PNG IHDR, WebP VP8/VP8L/VP8X, JPEG SOFn).
+function imageSize(file) {
+  const b = fs.readFileSync(file);
+  if (b.toString('ascii', 1, 4) === 'PNG') return { w: b.readUInt32BE(16), h: b.readUInt32BE(20) };
+  if (b.toString('ascii', 0, 4) === 'RIFF' && b.toString('ascii', 8, 12) === 'WEBP') {
+    const chunk = b.toString('ascii', 12, 16);
+    if (chunk === 'VP8 ') return { w: b.readUInt16LE(26) & 0x3fff, h: b.readUInt16LE(28) & 0x3fff };
+    if (chunk === 'VP8L') { const v = b.readUInt32LE(21); return { w: (v & 0x3fff) + 1, h: ((v >>> 14) & 0x3fff) + 1 }; }
+    if (chunk === 'VP8X') return { w: b.readUIntLE(24, 3) + 1, h: b.readUIntLE(27, 3) + 1 };
+  }
+  if (b[0] === 0xff && b[1] === 0xd8) {
+    for (let i = 2; i < b.length - 9;) {
+      const marker = b[i + 1];
+      if (marker >= 0xc0 && marker <= 0xcf && ![0xc4, 0xc8, 0xcc].includes(marker)) return { w: b.readUInt16BE(i + 7), h: b.readUInt16BE(i + 5) };
+      i += 2 + b.readUInt16BE(i + 2);
+    }
+  }
+  return null;
+}
+
+test('every <img width/height> matches the real size of its local /images/ file (pt src and translated src)', () => {
+  const bad = [];
+  let checked = 0;
+  for (const page of PAGES) {
+    const html = read(page);
+    const dicts = i18nFiles(html).map((f) => require(path.join(ROOT, f)));
+    for (const [tag] of html.matchAll(/<img\b[^>]*>/g)) {
+      const attr = (n) => (tag.match(new RegExp(`\\s${n}="([^"]*)"`)) || [])[1];
+      const w = attr('width');
+      const h = attr('height');
+      if (!w || !h) continue;
+      const srcs = [attr('src')];
+      const key = attr('data-i18n-src');
+      for (const d of dicts) for (const lang of ['pt', 'en']) if (key && d[lang][key]) srcs.push(d[lang][key]);
+      for (const src of new Set(srcs)) {
+        if (!src || !src.startsWith('/images/')) continue;
+        const size = imageSize(path.join(ROOT, src));
+        assert.ok(size, `${page}: cannot read size of ${src}`);
+        checked++;
+        if (size.w !== Number(w) || size.h !== Number(h)) bad.push(`${page}: ${src} declared ${w}x${h}, file is ${size.w}x${size.h}`);
+      }
+    }
+  }
+  assert.ok(checked > 20, `only ${checked} images checked`);
+  assert.deepEqual(bad, []);
+});
+
+// Same-site #fragment links must land on an element with that id in the target page.
+// terms.html's two `/#pricing` links are the ONLY exemption: legal text pending user
+// decision (the pricing section no longer exists; terms.html body is not edited here).
+const FRAGMENT_EXEMPT = { 'terms.html': new Set(['/#pricing']) };
+
+function pageForRef(page, ref) {
+  if (ref === '') return page; // bare #fragment
+  let rel = ref.startsWith('/') ? ref.slice(1) : path.posix.join(path.posix.dirname(page), ref);
+  if (rel === '' || rel.endsWith('/')) rel += 'index.html';
+  return rel;
+}
+
+function brokenFragments(page, html) {
+  const bad = [];
+  for (const m of html.matchAll(/(?<![\w-])href\s*=\s*"([^"]*#[^"]*)"/gi)) {
+    const href = m[1].trim();
+    if (/^(https?:|mailto:|tel:|javascript:|\/\/)/i.test(href)) continue;
+    if ((FRAGMENT_EXEMPT[page] || new Set()).has(href)) continue;
+    const [ref, frag] = [href.slice(0, href.indexOf('#')).split('?')[0], href.slice(href.indexOf('#') + 1)];
+    if (!frag) continue;
+    const target = pageForRef(page, ref);
+    const file = path.join(ROOT, target);
+    if (!fs.existsSync(file)) { bad.push(`${page}: ${href} (no page ${target})`); continue; }
+    const ids = new Set([...read(target).matchAll(/\sid\s*=\s*"([^"]+)"/g)].map((x) => x[1]));
+    if (!ids.has(decodeURIComponent(frag))) bad.push(`${page}: ${href} (no id="${frag}" in ${target})`);
+  }
+  return bad;
+}
+
+test('same-site #fragment links (static HTML) point at an existing id', () => {
+  const bad = PAGES.flatMap((page) => brokenFragments(page, read(page)));
+  assert.deepEqual(bad, []);
+});
+
+test('fragment check is live: a missing id is caught, and only the exact terms.html exemption applies', () => {
+  assert.deepEqual(brokenFragments('index.html', '<a href="#contato">'), []);
+  assert.equal(brokenFragments('index.html', '<a href="#nao-existe">').length, 1);
+  assert.equal(brokenFragments('recursos/ativos.html', '<a href="/index.html#pricing">').length, 1);
+  assert.equal(brokenFragments('privacy.html', '<a href="/#pricing">').length, 1);
+  assert.deepEqual(brokenFragments('terms.html', '<a href="/#pricing">'), []);
+  assert.equal(brokenFragments('terms.html', '<a href="/index.html#pricing">').length, 1);
+});
+
+test('site-chrome nav/footer #fragment links point at an existing id (pt and en, every page)', () => {
+  const { renderNav, renderFooter } = require(path.join(ROOT, 'js/site-chrome.js'));
+  const bad = [];
+  let checked = 0;
+  for (const lang of ['pt', 'en']) {
+    for (const page of PAGES) {
+      const html = renderNav(lang, '/' + page) + renderFooter(lang);
+      checked += (html.match(/href="[^"]*#/g) || []).length;
+      bad.push(...brokenFragments(page, html).map((b) => `${lang} ${b}`));
+    }
+  }
+  assert.ok(checked > 0, 'no chrome fragment links found');
+  assert.deepEqual(bad, []);
+});
+
+test('site-chrome nav/footer output is free of forbidden claims (pt and en)', () => {
+  const { renderNav, renderFooter } = require(path.join(ROOT, 'js/site-chrome.js'));
+  for (const lang of ['pt', 'en']) {
+    const html = renderNav(lang, '/index.html') + renderFooter(lang);
+    assert.deepEqual(forbiddenHits('chrome', html), [], lang);
+  }
+  // The footer-heading scrub is narrow: "Empresa" anywhere else in the chrome still fails.
+  assert.ok(forbiddenHits('chrome', '<a href="/signup/">Plano Empresa</a>').includes('plan name'));
+});
+
+test('every file under images/v2 is referenced by a page or a dictionary (no orphans)', () => {
+  const corpus = PAGES.map((p) => read(p)).join('\n') +
+    fs.readdirSync(path.join(ROOT, 'js/i18n')).map((f) => read('js/i18n/' + f)).join('\n');
+  const walk = (dir) => fs.readdirSync(dir, { withFileTypes: true })
+    .flatMap((e) => (e.isDirectory() ? walk(path.join(dir, e.name)) : [path.join(dir, e.name)]));
+  const orphans = walk(path.join(ROOT, 'images/v2'))
+    .map((f) => '/' + path.relative(ROOT, f).split(path.sep).join('/'))
+    .filter((rel) => !corpus.includes(rel));
+  assert.deepEqual(orphans, []);
+});
+
+// Copy rulings from the final review (v4.3.0 behaviour and product labels).
+test('opt-in features carry the qualifier, and block notes use the one pill style', () => {
+  const PILL = 'inline-block bg-tertiary-fixed text-on-tertiary-fixed text-xs font-semibold px-3 py-1 rounded-full mb-4';
+  const OPT = { pt: /ativ[aá]vel por empresa|ativada para a sua empresa/i, en: /enabled (per|for your) company/i };
+  const home = require(path.join(ROOT, 'js/i18n/home.js'));
+  const integ = require(path.join(ROOT, 'js/i18n/integracoes.js'));
+  for (const lang of ['pt', 'en']) {
+    for (const k of ['card1_b2', 'card5_b2']) assert.match(home[lang][k], OPT[lang], `home ${lang}.${k}`);
+    for (const k of ['meta_description', 'og_description', 'topo_p']) assert.match(integ[lang][k], OPT[lang], `integracoes ${lang}.${k}`);
+  }
+  // Every page with an opt-in block note: rendered as the rec_badge pill, never another note style.
+  for (const [page, before] of [['recursos/chamados-e-sla.html', 'rec1_title'], ['recursos/base-de-conhecimento.html', 'rec2_title'],
+    ['recursos/automacao.html', 'rec2_title'], ['recursos/integracoes.html', 'rec4_title']]) {
+    const html = read(page);
+    assert.ok(html.includes(`<span class="${PILL}" data-i18n="rec_badge">Ativável por empresa</span>\n`), page);
+    const i = html.indexOf(`data-i18n="${before}"`);
+    assert.ok(html.lastIndexOf('data-i18n="rec_badge"', i) > html.lastIndexOf('<article', i), `${page}: badge in the ${before} block`);
+    for (const m of html.matchAll(/<(\w+)[^>]*>\s*Ativável por empresa\s*</g)) assert.ok(m[0].includes(PILL), `${page}: unstyled note ${m[0]}`);
+  }
+});
+
+test('product labels and contact copy follow the v4.3.0 UI and the review rulings', () => {
+  const all = PAGES.map((p) => read(p)).join('\n') +
+    fs.readdirSync(path.join(ROOT, 'js/i18n')).map((f) => read('js/i18n/' + f)).join('\n');
+  assert.equal(/Regras de Chamados/i.test(all), false, 'UI section is "Regras de Tickets"');
+  const auto = require(path.join(ROOT, 'js/i18n/automacao.js'));
+  assert.match(auto.pt.topo_h1, /Regras de Tickets/);
+  assert.match(auto.en.topo_h1, /Ticket Rules/);
+  for (const k of ['rec1_what', 'rec3_what']) assert.equal(/\bticket\b/i.test(auto.pt[k]), false, `automacao pt.${k} prose says chamado`);
+  const seg = require(path.join(ROOT, 'js/i18n/seguranca.js'));
+  assert.equal(/auditad|audited/i.test(seg.pt.rec2_title + seg.en.rec2_title), false);
+  const home = require(path.join(ROOT, 'js/i18n/home.js'));
+  assert.equal(/e-?mail/i.test(home.pt.toast_contact_error + home.en.toast_contact_error), false, 'no address to e-mail exists');
+});
+
+test('back-to-top is out of the tab order while hidden', () => {
+  const html = read('index.html');
+  assert.match(html, /<button[^>]*id="back-to-top"[^>]*tabindex="-1"/);
+  assert.match(html, /\.back-to-top \{[^}]*visibility: hidden/);
+  assert.match(html, /\.back-to-top\.visible \{[^}]*visibility: visible/);
+  assert.match(html, /backToTop\.tabIndex = shown \? 0 : -1/);
+});
+
+test('SEO: robots does not hide signup (its noindex must be seen); canonical on every sitemap page; og:site_name on index and modules', () => {
+  assert.equal(/Disallow:\s*\/signup/i.test(read('robots.txt')), false);
+  for (const page of sitemapPages()) {
+    const html = read(page);
+    const url = 'https://www.capydesk.com.br/' + (page === 'index.html' ? '' : page);
+    assert.ok(html.includes(`<link rel="canonical" href="${url}"/>`), `${page}: canonical`);
+    if (page === 'index.html' || page.startsWith('recursos/')) {
+      assert.ok(html.includes('<meta property="og:site_name" content="CapyDesk"/>'), `${page}: og:site_name`);
+    }
+  }
+  assert.match(read('signup/index.html'), /<meta name="robots" content="noindex"\/>/);
 });

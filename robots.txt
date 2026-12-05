@@ -1,5 +1,4 @@
 User-agent: *
 Allow: /
-Disallow: /signup/
 
 Sitemap: https://www.capydesk.com.br/sitemap.xml
