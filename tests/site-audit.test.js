@@ -142,4 +142,23 @@ for (const page of PAGES) {
       assert.ok(dict.en.page_title && dict.en.meta_description, `${f}: en page_title/meta_description`);
     }
   });
+
+  test(`${page}: dictionary image paths and og:image resolve to repo files`, () => {
+    const html = read(page);
+    const missing = [];
+    for (const f of i18nFiles(html)) {
+      const dict = require(path.join(ROOT, f));
+      for (const lang of ['pt', 'en']) {
+        for (const [k, v] of Object.entries(dict[lang])) {
+          if (typeof v === 'string' && /^\/images\/.*\.(webp|png|jpe?g|svg)$/.test(v) && !existsAsFile(path.join(ROOT, v))) {
+            missing.push(`${f} ${lang}.${k}: ${v}`);
+          }
+        }
+      }
+    }
+    for (const m of html.matchAll(/<meta[^>]+property="og:image"[^>]+content="https:\/\/www\.capydesk\.com\.br(\/[^"]+)"/g)) {
+      if (!existsAsFile(path.join(ROOT, m[1]))) missing.push(`og:image ${m[1]}`);
+    }
+    assert.deepEqual(missing, []);
+  });
 }
