@@ -167,8 +167,21 @@ ${link('/recursos/seguranca.html', s.footer_security)}
     doc.addEventListener('keydown', (e) => { if (e.key === 'Escape') closeAll(); });
   }
 
+  // A deep link (/index.html#contato) can land before late layout shifts settle
+  // (icon-font swap, Tailwind CDN restyle), leaving the target under the fixed nav.
+  // Re-scroll once if the target is more than a few px from its scroll-margin spot.
+  function alignToHash(doc, win, hash) {
+    const id = hash ? decodeURIComponent(hash.slice(1)) : '';
+    const el = id && doc.getElementById(id);
+    if (!el) return false;
+    const want = parseFloat(win.getComputedStyle(el).scrollMarginTop) || 0;
+    if (Math.abs(el.getBoundingClientRect().top - want) <= 4) return false;
+    el.scrollIntoView({ block: 'start', behavior: 'instant' });
+    return true;
+  }
+
   if (typeof module !== 'undefined' && module.exports) {
-    module.exports = { MODULES, STRINGS, renderNav, renderFooter, wireChrome };
+    module.exports = { MODULES, STRINGS, renderNav, renderFooter, wireChrome, alignToHash };
   } else if (typeof window !== 'undefined') {
     root.MODULES = MODULES;
     root.renderNav = renderNav;
@@ -185,6 +198,19 @@ ${link('/recursos/seguranca.html', s.footer_security)}
       render();
       wireChrome(document, root.setLang);
       window.addEventListener('capydesk-lang-change', render);
+      // Only for the landing itself: once the page and its fonts have loaded,
+      // and only if the visitor has not scrolled away in the meantime.
+      if (location.hash) {
+        let userScrolled = false;
+        const mark = () => { userScrolled = true; };
+        ['wheel', 'touchmove', 'keydown'].forEach((t) => window.addEventListener(t, mark, { once: true, passive: true }));
+        const realign = () => { if (!userScrolled) alignToHash(document, window, location.hash); };
+        window.addEventListener('load', () => {
+          realign();
+          setTimeout(realign, 1200); // after a smooth fragment scroll has finished
+          if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => setTimeout(realign, 1200));
+        });
+      }
     };
   }
 })(typeof window !== 'undefined' ? window : globalThis);

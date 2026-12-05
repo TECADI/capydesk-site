@@ -84,3 +84,21 @@ test('wireChrome closes menus when a link inside is clicked, and toggles on butt
   handlers.keydown({ key: 'Escape' });
   assert.equal(els['hamburger-btn'].attrs['aria-expanded'], 'false');
 });
+
+test('alignToHash re-scrolls a fragment target left under the fixed nav', () => {
+  const { alignToHash } = require('../js/site-chrome.js');
+  const calls = [];
+  const target = (top) => ({
+    getBoundingClientRect: () => ({ top }),
+    scrollIntoView: (o) => calls.push(o),
+  });
+  const doc = (el) => ({ getElementById: (id) => (id === 'contato' ? el : null) });
+  const win = { getComputedStyle: () => ({ scrollMarginTop: '96px' }) };
+
+  assert.equal(alignToHash(doc(target(37)), win, '#contato'), true, 'off by 59px: realign');
+  assert.deepEqual(calls, [{ block: 'start', behavior: 'instant' }]);
+  assert.equal(alignToHash(doc(target(97)), win, '#contato'), false, 'already in place');
+  assert.equal(alignToHash(doc(target(37)), win, ''), false, 'no hash');
+  assert.equal(alignToHash(doc(target(37)), win, '#nope'), false, 'unknown id');
+  assert.equal(calls.length, 1);
+});
