@@ -136,19 +136,30 @@ docker exec capydesk-postgres psql -U capydesk -d capydesk -c \
 docker exec capydesk-postgres psql -U capydesk -d capydesk -c "select count(*) from email_activity_logs"   # 0
 ```
 
-## 5. KB AI (OpenRouter key) — TO DO in a later pass
+## 5. KB AI (OpenRouter key) — done for `kb/ia`
 
-Placeholder. The user adds the key themselves, typing this in the Claude Code
-prompt (the `!` runs it in their own shell; an agent never writes, commits or
-prints the key):
+`kb/ia.{pt,en}.webp` are captured and committed. To redo them:
 
-```
-! echo 'OPENROUTER_API_KEY=…' >> ~/worktrees/capydesk-shots/backend/.env
-```
+1. The user adds the key themselves, typing this in the Claude Code prompt (the
+   `!` runs it in their own shell; an agent never writes, commits or prints the
+   key):
 
-Then: restart the backend (`--hot` does not reload `.env`), enable `kbAi` on the
-demo tenant's plan only, let the embedding backfill run, verify an answer with
-citations. Remove the key after the capture.
+   ```
+   ! echo 'OPENROUTER_API_KEY=…' >> ~/worktrees/capydesk-shots/backend/.env
+   ```
+
+2. Enable `kbAi` on the demo tenant's plan only, then restart the backend
+   (`--hot` does not reload `.env`) and let the embedding backfill run.
+3. **The product default answer model is retired.** v4.3.0's default
+   `KB_AI_ANSWER_MODEL=google/gemini-2.5-flash` returns HTTP 404 from OpenRouter.
+   The committed images were captured with an environment-only override on the
+   backend process (`.env` not edited):
+   `KB_AI_ANSWER_MODEL=google/gemini-3.5-flash setsid nohup bun run dev …`.
+   Verify an answer with citations before capturing.
+4. Capture with `--only=kb/ia` (section 6).
+5. Remove the key after the capture (`sed -i '/^OPENROUTER_API_KEY=/d' backend/.env`,
+   then check 0 `sk-or-` matches in `.env` and in the logs) and restart the
+   backend without the override.
 
 ## 6. Capture
 
@@ -161,11 +172,13 @@ named setup, optional clip, `og`, `requires`), `tools/shots/capture-site-shots.t
 cp /mnt/d/git/capydesk-site/tools/shots/{shots.json,capture-site-shots.ts} ~/worktrees/capydesk-shots/e2e/
 cd ~/worktrees/capydesk-shots/e2e && bun install            # once: the worktree's Playwright
 bun run capture-site-shots.ts --out=/tmp/site-shots          # pt + en, every shot but kb/ia
-bun run capture-site-shots.ts --out=/tmp/site-shots --only=kb/ia   # once the OpenRouter key is in (section 5)
+bun run capture-site-shots.ts --out=/tmp/site-shots --only=kb/ia   # needs the key and model override (section 5)
 cd /mnt/d/git/capydesk-site
 python3 -I tools/shots/to_webp.py /tmp/site-shots images/v2  # WebP q82 ≤2400 px, <module>/og.png, mobile/
 ```
 
+- Local only: the capture exits unless both `API` and `WEB` point at
+  localhost / 127.0.0.1 / ::1 (the same interlock as `seed-site-demo.ts`).
 - One browser per locale (`LANGUAGE`), 1440×900 @2x, light theme, São Paulo
   time zone, "What's new" and the feature tours pre-marked as seen.
 - Read-only: every non-GET is aborted and listed at the end, except reads that

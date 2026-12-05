@@ -48,6 +48,19 @@ import {dirname, resolve} from 'node:path';
 const TENANT = 'de300000-0000-4000-8000-00000000c0de';
 const API = process.env.API ?? 'http://localhost:3000';
 const WEB = process.env.WEB ?? 'http://localhost:5173';
+
+// ── local-only interlock (same rule as seed-site-demo.ts) ─────────────────
+// The capture logs in with the demo password and, in kb/ia, lets one POST reach
+// the model: it must only ever talk to a local dev stack.
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '::1', '[::1]']);
+for (const [label, base] of [['API', API], ['WEB', WEB]] as const) {
+  let host = '';
+  try { host = new URL(base).hostname; } catch { /* invalid URL: refused below */ }
+  if (!LOCAL_HOSTS.has(host)) {
+    console.error(`❌ capture-site-shots runs against a LOCAL stack only.\n   ${label} base: ${base}\n   API and WEB must both be localhost.`);
+    process.exit(1);
+  }
+}
 const PASSWORD = 'KbManual!2026';
 const PUBLIC_HOST = 'capivara.kb.capydesk.local';
 const PUBLIC_ORIGIN = `http://${PUBLIC_HOST}:3000`;
@@ -192,7 +205,7 @@ type Code = (typeof LOCALES)[number]['code'];
 const L = {
   pt: {
     search: 'vpn', history: 'Histórico', check: 'Conferir', termo: 'Termo de responsabilidade', publicUrl: 'URL Pública',
-    suggested: 'Artigos sugeridos', topArticles: 'KB: Artigos Mais Vistos', viewAll: 'Ver todas as versões',
+    topArticles: 'KB: Artigos Mais Vistos', viewAll: 'Ver todas as versões',
     compare: 'Comparar selecionadas', generate: 'Gerar Chave', keyName: 'ERP Financeiro', role: 'Papel da integração',
     agentRole: 'Agente', groups: 'Grupos', group: 'Sistemas Corporativos', edit: 'Editar', passwordSlug: 'como-redefinir-sua-senha',
     aiQuestion: 'Como conecto na VPN pelo Windows?', name: 'Nome', conditions: 'Condições', category: 'Categoria',
@@ -201,7 +214,7 @@ const L = {
   },
   en: {
     search: 'vpn', history: 'History', check: 'Check', termo: 'Handover document', publicUrl: 'Public URL',
-    suggested: 'Suggested articles', topArticles: 'KB: Top Articles', viewAll: 'See all versions',
+    topArticles: 'KB: Top Articles', viewAll: 'See all versions',
     compare: 'Compare selected', generate: 'Generate Key', keyName: 'ERP Finance', role: 'Integration role',
     agentRole: 'Agent', groups: 'Groups', group: 'Sistemas Corporativos', edit: 'Edit', passwordSlug: 'how-to-reset-your-password',
     aiQuestion: 'How do I connect to the VPN on Windows?', name: 'Name', conditions: 'Conditions', category: 'Category',
@@ -413,13 +426,6 @@ const SETUPS: Record<string, (c: Ctx, shot: Shot) => Promise<SetupResult>> = {
     await settle(page, 1800);
     await page.evaluate(() => window.scrollTo(0, 0));
     await page.waitForTimeout(300);
-  },
-  async kbSuggestions({page, url, t}, s) {
-    await page.goto(url(s.route));
-    await settle(page, 1500);
-    const title = page.getByText(t.suggested, {exact: true}).first();
-    await title.scrollIntoViewIfNeeded();
-    await wheel(page, 420, 1200, 500);
   },
   async assetCustody({page, url, t}, s) {
     // Served under the demo origin (`origin` in shots.json): the QR and the

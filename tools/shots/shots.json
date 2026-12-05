@@ -14,7 +14,6 @@
     {"name": "kb/ia", "as": "admin", "route": "/kb", "setup": "kbAiAnswer", "requires": "kbAi"},
     {"name": "kb/versoes", "as": "admin", "route": "/kb/articles/by-slug/{passwordSlug}", "setup": "kbVersionCompare"},
     {"name": "kb/analytics", "as": "admin", "route": "/reports", "setup": "kbAnalytics", "sidebar": "collapsed"},
-    {"name": "kb/sugestoes", "as": "agent", "route": "/tickets/{waitingTicketId}", "setup": "kbSuggestions", "sidebar": "collapsed"},
 
     {"name": "ativos/custodia", "as": "admin", "route": "/assets/{custodyAssetId}", "setup": "assetCustody", "origin": "https://app.capivara.demo.example", "clip": "qrCard", "og": true},
     {"name": "ativos/termo", "as": "admin", "route": "/assets/{custodyAssetId}", "setup": "assetTerm", "clip": "termContent"},
