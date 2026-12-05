@@ -162,3 +162,15 @@ for (const page of PAGES) {
     assert.deepEqual(missing, []);
   });
 }
+
+test('every <meta> tag is well-formed (no stray attributes from an early-closed quote)', () => {
+  const ALLOWED = new Set(['name', 'property', 'content', 'charset', 'http-equiv', 'data-i18n-content']);
+  for (const page of PAGES) {
+    const html = read(page);
+    for (const m of html.matchAll(/<meta\b([^>]*)>/g)) {
+      const attrs = m[1].replace(/\/\s*$/, '');
+      const rest = attrs.replace(/([\w-]+)="[^"]*"/g, (_, n) => { assert.ok(ALLOWED.has(n), `${page}: unexpected meta attribute ${n}`); return ''; });
+      assert.equal(rest.trim(), '', `${page}: malformed <meta> near: ${m[0].slice(0, 80)}`);
+    }
+  }
+});
