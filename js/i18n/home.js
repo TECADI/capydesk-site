@@ -12,8 +12,8 @@
     hero_img: '/images/v2/home/dashboard.pt.webp',
     hero_alt: 'Painel do CapyDesk com os totais de chamados por status, a lista Precisa de você agora com o prazo de cada chamado e a Distribuição de Tickets, incluindo Aguardando Solicitante, Em Aprovação e Aguardando Terceiros',
 
-    destaques_h2: 'O que o CapyDesk faz hoje',
-    destaques_p: 'Seis módulos que já estão no produto. Cada um tem uma página com detalhes e telas reais.',
+    destaques_h2: 'Recursos',
+    destaques_p: 'Módulos que fazem a diferença.',
     more: 'Saiba mais',
 
     card1_name: 'Chamados e SLA',
@@ -54,7 +54,7 @@
     brasil_5: 'API pública',
 
     app_eyebrow: 'No celular',
-    app_h2: 'O CapyDesk também no app',
+    app_h2: 'O CapyDesk também é mobile!',
     app_p: 'O app para Android e iOS atende agentes e solicitantes: o painel do que precisa de ação, a lista de chamados, a base de conhecimento e a leitura da etiqueta QR dos ativos.',
     app1_img: '/images/v2/mobile/painel-agente.pt.webp',
     app1_alt: 'Painel do agente no app CapyDesk com avisos, visão geral por grupo e os totais de tickets abertos, em andamento, pendentes e resolvidos',
@@ -110,8 +110,8 @@
     hero_img: '/images/v2/home/dashboard.en.webp',
     hero_alt: 'CapyDesk dashboard with ticket totals by status, the Needs you now list with each ticket\'s time, and the Ticket Distribution, including Awaiting Requester, Awaiting Approval and Awaiting Third Party',
 
-    destaques_h2: 'What CapyDesk does today',
-    destaques_p: 'Six modules that are already in the product. Each one has its own page with details and real screens.',
+    destaques_h2: 'Features',
+    destaques_p: 'Modules that make a difference.',
     more: 'Learn more',
 
     card1_name: 'Tickets & SLA',
@@ -152,7 +152,7 @@
     brasil_5: 'Public API',
 
     app_eyebrow: 'On your phone',
-    app_h2: 'CapyDesk in the app too',
+    app_h2: 'CapyDesk is mobile too!',
     app_p: 'The Android and iOS app serves agents and requesters: a dashboard of what needs action, the ticket list, the knowledge base and scanning asset QR labels.',
     app1_img: '/images/v2/mobile/painel-agente.en.webp',
     app1_alt: 'Agent dashboard in the CapyDesk app with announcements, an overview by group and totals of open, in-progress, pending and resolved tickets',
