@@ -1,0 +1,154 @@
+<!DOCTYPE html>
+<html class="scroll-smooth" lang="pt-BR">
+<head>
+  <meta charset="utf-8"/>
+  <meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+  <title>Base de conhecimento — CapyDesk</title>
+  <meta name="description" data-i18n-content="meta_description" content="Central de ajuda pública por empresa, IA que responde citando os artigos, histórico e comparação de versões e relatórios do que falta na base. Conheça a base de conhecimento do CapyDesk."/>
+  <link rel="canonical" href="https://www.capydesk.com.br/recursos/base-de-conhecimento.html"/>
+  <meta property="og:type" content="website"/>
+  <meta property="og:title" data-i18n-content="og_title" content="Base de conhecimento — CapyDesk"/>
+  <meta property="og:description" data-i18n-content="og_description" content="Central de ajuda pública por empresa, IA que cita os artigos e versões que você compara e restaura."/>
+  <meta property="og:image" content="https://www.capydesk.com.br/images/v2/kb/og.png"/>
+  <meta property="og:url" content="https://www.capydesk.com.br/recursos/base-de-conhecimento.html"/>
+  <link rel="icon" type="image/png" sizes="192x192" href="/images/icon-192.png"/>
+  <link rel="icon" type="image/png" sizes="512x512" href="/images/icon-512.png"/>
+  <link rel="apple-touch-icon" href="/images/icon-192.png"/>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script src="/js/tailwind-config.js"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&amp;family=Inter:wght@400;500;600&amp;display=swap" rel="stylesheet"/>
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+  <style>
+    body { font-family: 'Inter', sans-serif; }
+    .font-headline { font-family: 'Plus Jakarta Sans', sans-serif; }
+    .material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+    /* Sticky nav is ~72px tall; anchored sections clear it. */
+    section[id] { scroll-margin-top: 6rem; }
+    .shot { box-shadow: 0 8px 32px rgba(26, 28, 30, 0.08); }
+  </style>
+  <script src="/js/lang.js"></script>
+  <script src="/js/site-chrome.js"></script>
+  <script src="/js/page-i18n.js"></script>
+  <script src="/js/i18n/base-de-conhecimento.js"></script>
+</head>
+<body class="bg-background text-on-background min-h-screen flex flex-col">
+
+  <header id="site-nav"></header>
+
+  <main class="flex-1">
+
+    <!-- #topo -->
+    <section id="topo" class="px-6 pt-36 pb-12">
+      <div class="max-w-3xl mx-auto">
+        <p class="font-headline text-xs font-bold uppercase tracking-widest text-secondary mb-4" data-i18n="topo_eyebrow">Base de conhecimento</p>
+        <h1 class="font-headline text-4xl md:text-5xl font-extrabold tracking-tight text-primary leading-tight mb-6" data-i18n="topo_h1">Uma base de conhecimento que seus clientes e sua equipe realmente usam.</h1>
+        <p class="text-lg text-on-surface-variant leading-relaxed mb-8" data-i18n="topo_p">Publique artigos numa central de ajuda com a marca da sua empresa, deixe a equipe buscar com respostas que citam os artigos e acompanhe o que ainda falta na base.</p>
+        <a href="/signup/" class="inline-block bg-gradient-to-br from-primary to-primary-container text-white px-8 py-3.5 rounded-lg font-headline text-sm font-semibold shadow-sm active:scale-95 transition-all" data-i18n="topo_cta">Teste grátis</a>
+      </div>
+    </section>
+
+    <!-- #tela -->
+    <section id="tela" class="px-6 pb-20">
+      <div class="max-w-4xl mx-auto shot rounded-2xl overflow-hidden bg-surface-container-lowest">
+        <img src="/images/v2/kb/central.pt.webp" data-i18n-src="tela_img" data-i18n-alt="tela_alt" alt="Central de ajuda pública da Capivara Logística S.A. com o artigo Como rastrear sua entrega, busca no topo e a pergunta Este artigo foi útil? com Sim e Não" width="2400" height="1500" class="w-full h-auto max-h-[36rem] object-cover object-top"/>
+      </div>
+    </section>
+
+    <!-- #recursos -->
+    <section id="recursos" class="bg-surface-container-low px-6 py-20">
+      <div class="max-w-6xl mx-auto flex flex-col gap-24">
+
+        <article class="max-w-3xl mx-auto">
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec1_title">Central de ajuda pública, por empresa</h2>
+          <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec1_what">Cada empresa tem a sua central de ajuda, no endereço sua-empresa.kb.capydesk.com.br, com tema próprio e modo escuro. Os leitores buscam, abrem o artigo e respondem “Este artigo foi útil?”.</p>
+          <p class="font-semibold text-secondary" data-i18n="rec1_why">Seus clientes encontram a resposta numa página que é a cara da sua empresa.</p>
+        </article>
+
+        <article class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec2_title">IA que responde citando os artigos</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec2_what">Na busca interna, a resposta da IA vem com os passos e cita os artigos de onde saiu, junto do aviso “Gerado por IA — verifique nos artigos citados”. A IA trabalha só com a base de conhecimento.</p>
+            <p class="font-semibold text-secondary mb-3" data-i18n="rec2_why">Quem pergunta consegue conferir a resposta no artigo original.</p>
+            <p class="text-sm text-on-surface-variant" data-i18n="rec2_note">Ativável por empresa</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/kb/ia.pt.webp" data-i18n-src="rec2_img" data-i18n-alt="rec2_alt" alt="Busca da Base de Conhecimento por Como conecto na VPN pelo Windows? com o painel Resposta da IA, quatro passos numerados, o artigo citado Conectar à VPN no Windows e o aviso Gerado por IA — verifique nos artigos citados" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="flex flex-col md:flex-row-reverse items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec3_title">Histórico e comparação de versões</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec3_what">O editor salva automaticamente e guarda as revisões de cada artigo. Marque duas versões para ver lado a lado o que mudou, com as palavras removidas riscadas e as adicionadas destacadas, e restaure uma versão anterior quando precisar.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec3_why">Cada alteração fica registrada e dá para voltar atrás.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/kb/versoes.pt.webp" data-i18n-src="rec3_img" data-i18n-alt="rec3_alt" alt="Janela Comparar versões do artigo Como redefinir sua senha, com a Versão #7 e a Versão #9 lado a lado, 60 riscado e 30 destacado, e o painel Histórico de versões com o botão Restaurar" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+        <article class="flex flex-col md:flex-row items-center gap-10 md:gap-16">
+          <div class="md:w-5/12">
+            <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="rec4_title">O que falta na base</h2>
+            <p class="text-on-surface-variant leading-relaxed mb-3" data-i18n="rec4_what">Relatórios mostram os artigos mais vistos, as buscas sem resultado e as sinalizações de artigos desatualizados, com a avaliação “Foi útil?” dos leitores.</p>
+            <p class="font-semibold text-secondary" data-i18n="rec4_why">Você sabe o que escrever e o que revisar a seguir.</p>
+          </div>
+          <div class="md:w-7/12 w-full">
+            <img src="/images/v2/kb/analytics.pt.webp" data-i18n-src="rec4_img" data-i18n-alt="rec4_alt" alt="Relatório KB: Artigos Mais Vistos com gráfico de sessões por artigo e tabela com artigo, categoria, sessões, visualizações, útil % e última revisão" width="2400" height="1500" loading="lazy" class="shot w-full h-auto rounded-2xl bg-surface-container-lowest"/>
+          </div>
+        </article>
+
+      </div>
+    </section>
+
+    <!-- #mobile -->
+    <section id="mobile" class="px-6 py-20">
+      <div class="max-w-5xl mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-16">
+        <div class="md:w-1/2">
+          <p class="font-headline text-xs font-bold uppercase tracking-widest text-secondary mb-3" data-i18n="mobile_eyebrow">No celular</p>
+          <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-4" data-i18n="mobile_h2">A base de conhecimento no app</h2>
+          <p class="text-on-surface-variant leading-relaxed" data-i18n="mobile_p">Consulte a base de conhecimento também pelo app do CapyDesk no celular.</p>
+        </div>
+        <div class="md:w-1/2 flex justify-center">
+          <img src="/images/v2/mobile/base-conhecimento.pt.webp" data-i18n-src="mobile_img" data-i18n-alt="mobile_alt" alt="Base de conhecimento no app CapyDesk para celular" width="1284" height="2778" loading="lazy" class="shot w-64 h-auto rounded-3xl"/>
+        </div>
+      </div>
+    </section>
+
+    <!-- #inclui -->
+    <section id="inclui" class="px-6 py-20">
+      <div class="max-w-4xl mx-auto">
+        <h2 class="font-headline text-2xl md:text-3xl font-bold text-primary mb-8" data-i18n="inclui_h2">Também inclui</h2>
+        <ul class="grid sm:grid-cols-2 gap-x-10 gap-y-4">
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_1">Seções em até 4 níveis, com organizador de arrastar e soltar</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_2">Artigos privados por grupo e auditoria de “quem tem acesso”</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_3">Artigos sugeridos dentro do chamado</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_4">Promover um chamado a artigo</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_5">Rascunho de artigo e tradução por IA (ativável por empresa)</span></li>
+          <li class="flex items-start gap-3"><span class="material-symbols-outlined text-secondary text-xl mt-0.5" aria-hidden="true">check_circle</span><span class="text-on-surface" data-i18n="inclui_6">Artigos em pt-BR e en</span></li>
+        </ul>
+      </div>
+    </section>
+
+    <!-- #cta -->
+    <section id="cta" class="px-6 py-20">
+      <div class="max-w-5xl mx-auto bg-gradient-to-br from-primary to-primary-container rounded-3xl px-8 py-16 text-center">
+        <h2 class="font-headline text-3xl md:text-4xl font-bold text-white mb-4" data-i18n="cta_h2">Monte a base de conhecimento da sua empresa</h2>
+        <p class="text-primary-fixed max-w-xl mx-auto mb-8" data-i18n="cta_p">Crie sua conta e publique seu primeiro artigo, ou fale com a gente para tirar dúvidas.</p>
+        <div class="flex flex-col sm:flex-row gap-4 justify-center">
+          <a href="/signup/" class="bg-tertiary-fixed-dim text-on-tertiary-fixed px-8 py-3.5 rounded-lg font-headline text-sm font-bold active:scale-95 transition-all" data-i18n="cta_trial">Teste grátis</a>
+          <a href="/index.html#contato" class="bg-white/10 text-white hover:bg-white/20 px-8 py-3.5 rounded-lg font-headline text-sm font-semibold transition-all" data-i18n="cta_talk">Falar com a gente</a>
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <footer id="site-footer"></footer>
+
+  <script>
+    mountChrome();
+    initPage(window.PAGE_I18N);
+  </script>
+</body>
+</html>
