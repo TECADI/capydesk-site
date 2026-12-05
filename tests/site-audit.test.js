@@ -61,7 +61,7 @@ function stripFragmentQuery(u) { return u.split('#')[0].split('?')[0]; }
 
 function internalRefs(html) {
   const refs = [];
-  for (const m of html.matchAll(/\b(?:href|src)\s*=\s*"([^"]*)"/gi)) {
+  for (const m of html.matchAll(/(?<![\w-])(?:href|src)\s*=\s*"([^"]*)"/gi)) {
     const v = m[1].trim();
     if (!v || /^(https?:|mailto:|tel:|data:|javascript:|\/\/)/i.test(v)) continue;
     const clean = stripFragmentQuery(v);
