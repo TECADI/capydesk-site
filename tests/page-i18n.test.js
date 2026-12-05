@@ -60,3 +60,21 @@ test('data-i18n-content updates meta content', () => {
   applyTranslations(dict, 'en', fakeDoc({ '[data-i18n-content]': [m] }));
   assert.equal(m.attrs.content, 'desc-en');
 });
+
+test('a translated image that fails to load falls back to the original (pt) src', () => {
+  const i = el({ 'data-i18n-src': 'img', src: '/images/v2/ativos/custody.pt.webp' });
+  const doc = fakeDoc({ '[data-i18n-src]': [i] });
+  applyTranslations(dict, 'en', doc);
+  assert.equal(i.src, '/images/v2/ativos/custody.en.webp');
+  assert.equal(typeof i.onerror, 'function');
+  i.onerror(); // en file 404s
+  assert.equal(i.src, '/images/v2/ativos/custody.pt.webp');
+  assert.equal(i.onerror, null, 'fallback fires once, no loop if pt also fails');
+  // Switching back to pt and to en again re-arms the fallback.
+  applyTranslations(dict, 'pt', doc);
+  assert.equal(i.src, '/images/v2/ativos/custody.pt.webp');
+  applyTranslations(dict, 'en', doc);
+  assert.equal(i.src, '/images/v2/ativos/custody.en.webp');
+  i.onerror();
+  assert.equal(i.src, '/images/v2/ativos/custody.pt.webp');
+});

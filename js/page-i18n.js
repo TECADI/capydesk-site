@@ -10,7 +10,14 @@
     each('[data-i18n]', (el, v) => { el.innerHTML = v; });
     each('[data-i18n-placeholder]', (el, v) => { el.placeholder = v; });
     each('[data-i18n-alt]', (el, v) => { el.alt = v; });
-    each('[data-i18n-src]', (el, v) => { el.src = v; });
+    // The HTML src is the pt image; remember it so a translated file that fails to
+    // load (404) falls back to it once instead of showing a broken image.
+    each('[data-i18n-src]', (el, v) => {
+      if (el.getAttribute('data-i18n-fallback') === null) el.setAttribute('data-i18n-fallback', el.getAttribute('src') || '');
+      const fallback = el.getAttribute('data-i18n-fallback');
+      el.onerror = fallback && fallback !== v ? () => { el.onerror = null; el.src = fallback; } : null;
+      el.src = v;
+    });
     each('[data-i18n-content]', (el, v) => { el.setAttribute('content', v); });
     if (t.page_title) doc.title = t.page_title;
     doc.documentElement.lang = lang === 'en' ? 'en' : 'pt-BR';
