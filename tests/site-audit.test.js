@@ -174,3 +174,24 @@ test('every <meta> tag is well-formed (no stray attributes from an early-closed 
     }
   }
 });
+
+// Nav and footer are rendered at runtime by js/site-chrome.js, so the static-HTML
+// check above never sees them. Render them here, in both languages and from every
+// page path, and resolve each internal href/src the same way.
+test('site-chrome nav/footer links resolve to repo files (pt and en, every page)', () => {
+  const { renderNav, renderFooter } = require(path.join(ROOT, 'js/site-chrome.js'));
+  const missing = [];
+  let checked = 0;
+  for (const lang of ['pt', 'en']) {
+    for (const page of PAGES) {
+      const html = renderNav(lang, '/' + page) + renderFooter(lang);
+      assert.equal(/href\s*=\s*"#"/i.test(html), false, `${lang} ${page}: chrome has href="#"`);
+      for (const ref of internalRefs(html)) {
+        checked++;
+        if (!existsAsFile(resolveRef(page, ref))) missing.push(`${lang} ${page}: ${ref}`);
+      }
+    }
+  }
+  assert.ok(checked > 0, 'no chrome links found');
+  assert.deepEqual(missing, []);
+});
